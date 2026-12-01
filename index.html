@@ -373,6 +373,10 @@ body[data-mode="inbox"] .main,body[data-mode="inbox"] .tabs{display:none!importa
 .wa-b.out{align-self:flex-end;background:#dcf8c6;color:#14213d;border-top-right-radius:4px}.wa-b.out small{color:#55705a}
 .wa-b.tpl{background:color-mix(in srgb,#dcf8c6 45%,var(--panel));color:var(--ink);border:1px dashed #9cc9a4}.wa-b.tpl small{color:var(--muted)}
 .wa-tag{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#128C4A;margin-bottom:2px}
+.wa-doc{margin:2px 0 6px}
+.wa-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wa-btns span{flex:1 1 auto;text-align:center;padding:6px 10px;border-radius:8px;background:var(--panel);border:1px solid #9cc9a4;color:#11703D;font-size:13px;font-weight:600}
+:root[data-theme="dark"] .wa-btns span{color:var(--ok);border-color:#2f5a3c}
 .wa-comp{border-top:1px solid var(--line);background:var(--panel);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .wa-note{font-size:12.5px;color:var(--muted)}.wa-note.warn{color:#9a5b00}
 .wa-row{display:flex;gap:8px;align-items:flex-end}.wa-row textarea{flex:1;resize:vertical;min-height:44px}
@@ -1979,7 +1983,7 @@ function waFmtNum(n){n=String(n||"");return n.length===12&&n.startsWith("91")?`+
 function waTime(ts){if(!ts)return"";const d=new Date(ts),now=new Date(),t=d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
   return d.toDateString()===now.toDateString()?t:d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+" "+t}
 const WA_TPL={at_vehicle_info:"Vehicle details",at_placement_cancelled:"Placement cancelled",at_lr_copy:"LR copy (PDF)",at_lr_delivered:"Delivered notice",
-  at_driver_pickup:"Driver: loading details",at_driver_lr_pdf:"Driver: LR copy (PDF)",at_driver_delivery:"Driver: delivery details",at_owner_payment:"Owner: payment details",at_owner_payment_bulk:"Owner: payment for several LRs"};
+  at_driver_pickup:"Driver: loading details",at_driver_lr_pdf:"Driver: LR copy (PDF)",at_driver_delivery:"Driver: delivery details",at_owner_payment:"Owner: payment details",at_owner_payment_bulk:"Owner: payment for several LRs",at_booking_alert:"New booking alert",at_booking_update:"Booking update",at_login_code:"Sign-in code"};
 function waConvs(){
   const by={};
   waData.msgs.forEach(m=>{if(!m.num)return;(by[m.num]=by[m.num]||[]).push(m)});
@@ -2014,9 +2018,25 @@ function waOpenFile(f){if(f.link){window.open(f.link,"_blank","noopener");return
   if(/^(image|video|audio)\/|pdf/.test(f.mime||"")){window.open(f.url,"_blank","noopener");return}
   const a=document.createElement("a");a.href=f.url;a.download=f.name||"file";document.body.appendChild(a);a.click();a.remove()}
 function renderInboxKeep(){const b=$("waMsgs"),top=b?b.scrollTop:0,atEnd=b?b.scrollHeight-b.scrollTop-b.clientHeight<40:true,keep=$("waText")?$("waText").value:null,foc=document.activeElement&&document.activeElement.id==="waText";
-  renderInbox(true);const n=$("waMsgs");if(n&&!atEnd)n.scrollTop=top;if(keep!==null&&$("waText")){$("waText").value=keep;if(foc)$("waText").focus()}}
+  renderInbox(true);const n=$("waMsgs");if(n)n.scrollTop=atEnd?n.scrollHeight:top;if(keep!==null&&$("waText")){$("waText").value=keep;if(foc)$("waText").focus()}}
 function waPreview(m){return m.k==="tpl"?"Sent: "+(WA_TPL[m.text]||m.text):(m.dir==="out"?"You: ":"")+(m.media?"📎 ":"")+String(m.text).split("\n")[0].replace(/ ?https:\/\/maps\.google\.com\/\S+/,"")}
 function renderWaBadge(){const n=waConvs().reduce((a,c)=>a+c.unread,0),b=$("waBadge");if(!b)return;b.textContent=n;b.hidden=!n}
+/* automatic messages: the text that was actually sent, loaded once per chat (older messages keep the short label) */
+const waTexts={},waTextAsked={};
+function waKey(m){return m.id||(m.at+"|"+m.text)}
+function waMaybeTexts(c){
+  const asked=waTextAsked[c.num]=waTextAsked[c.num]||{},keys=c.list.filter(m=>m.k==="tpl"&&!asked[waKey(m)]).map(waKey);
+  if(!keys.length)return;keys.forEach(k=>asked[k]=1);
+  api("waTexts",{num:c.num},45000).then(j=>{Object.assign(waTexts[c.num]=waTexts[c.num]||{},j.texts||{});if(waSel===c.num&&document.body.dataset.mode==="inbox")renderInboxKeep()}).catch(()=>{})}
+function waFmt(s){return esc(s).replace(/\*([^*\n]+)\*/g,"<b>$1</b>").replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s).,!?:;])/g,"$1<i>$2</i>").replace(/~([^~\n]+)~/g,"<s>$1</s>")}
+function waTplBubble(m,num){
+  const lbl=WA_TPL[m.text]||m.text,body=(waTexts[num]||{})[waKey(m)],when=`${esc(waTime(m.ts))} · ${esc(m.status||"")}`;
+  if(!body)return `<div class="wa-b out tpl"><span class="wa-tag">Automatic message</span><div>${esc(lbl)}${m.ref?` · ${esc(m.ref)}`:""}</div><small>${when}</small></div>`;
+  const lines=String(body).split("\n"),btns=[];let doc="";
+  while(lines.length&&/^\[[^\]]+\]$/.test(lines[lines.length-1]))btns.unshift(lines.pop().slice(1,-1));
+  if(lines.length&&lines[0].startsWith("\u{1F4C4} "))doc=lines.shift().slice(3);
+  return `<div class="wa-b out tpl"><span class="wa-tag">Automatic message · ${esc(lbl)}</span>${doc?`<div class="wa-file wa-doc"><span class="wa-fi">\u{1F4C4}</span><span class="wa-fn"><b>${esc(doc)}</b></span></div>`:""}`
+    +`<div class="wa-tx">${lines.map(waFmt).join("<br>")}</div>${btns.length?`<div class="wa-btns">${btns.map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}<small>${m.ref?esc(m.ref)+" · ":""}${when}</small></div>`}
 function renderInbox(keepScroll){
   renderWaBadge();
   if(document.body.dataset.mode!=="inbox")return;
@@ -2034,12 +2054,12 @@ function renderInbox(keepScroll){
   $("waThread").innerHTML=`<div class="wa-th"><button type="button" class="btn ghost sm wa-back" id="waBack">← Chats</button>
       <div><b>${esc(c.name)}</b><small>${esc(waFmtNum(c.num))}</small></div><a class="btn ghost sm" href="tel:+${esc(c.num)}">Call</a></div>
     <div class="wa-msgs" id="waMsgs">${c.list.map(m=>{const d=new Date(m.ts).toDateString(),sep=d!==day?`<div class="wa-day">${esc(new Date(m.ts).toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}))}</div>`:"";day=d;
-      return sep+(m.k==="tpl"?`<div class="wa-b out tpl"><span class="wa-tag">Automatic message</span><div>${esc(WA_TPL[m.text]||m.text)}${m.ref?` · ${esc(m.ref)}`:""}</div><small>${esc(waTime(m.ts))} · ${esc(m.status||"")}</small></div>`
+      return sep+(m.k==="tpl"?waTplBubble(m,c.num)
         :`<div class="wa-b ${m.dir}${m.media?" att":""}">${waAtt(m)}${m.media&&/^(Photo|Sticker|Video|Audio|Voice note|Document)(: .*)?$/.test(m.text)?"":`<div>${waLink(m.media?String(m.text).replace(/^(Photo|Sticker|Video|Audio|Voice note|Document)(: [^\n]*)?\n/,""):m.text)}</div>`}<small>${esc(waTime(m.ts))}${m.dir==="out"?` · ${esc(m.by||"")} · ${esc(m.status||"Sent")}`:""}</small></div>`)}).join("")}</div>
     <div class="wa-comp">${open?`<div class="wa-note">Free reply window: about ${left} hour${left>1?"s":""} left (WhatsApp allows normal replies for 24 hours after the client's last message).</div>
       <div class="wa-row"><textarea id="waText" rows="2" placeholder="Type a reply…" aria-label="Reply"></textarea><button type="button" class="btn primary" id="waSend">Send</button></div><div class="status" id="waErr"></div>`
       :`<div class="wa-note warn">${c.hasIn?"More than 24 hours since this person's last message, so WhatsApp only allows automatic template messages now. They can message you again to reopen the chat.":"This person has not messaged you yet. Only the automatic LR Desk messages can be sent to them."}</div>`}</div>`;
-  const box=$("waMsgs");if(!keepScroll)box.scrollTop=box.scrollHeight;
+  const box=$("waMsgs");if(!keepScroll)box.scrollTop=box.scrollHeight;waMaybeTexts(c);
   c.list.filter(m=>m.media&&(m.media.kind==="image"||m.media.kind==="sticker")&&m.media.saved!==false&&!waFiles[m.id]&&!waLoadingF[m.id]).slice(-8).forEach(m=>waGetFile(m.id,false));
   if(c.unread&&c.lastIn){waSetSeen(c.num,c.lastIn.ts);if(c.lastIn.id)api("waRead",{id:c.lastIn.id}).catch(()=>{});renderWaBadge();
     const el=document.querySelector(`.wa-c[data-wanum="${c.num}"] .pill-n`);if(el)el.remove()}
