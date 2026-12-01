@@ -508,7 +508,76 @@ body:not([data-bookmgr="yes"]) .book-only{display:none!important}
 .mgr-row input{width:18px;height:18px;flex:none}
 .mgr-row small{color:var(--muted)}
 #plMgr{border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 10px;max-width:220px}
-@media (max-width:1399px) and (min-width:1101px){.nav button{padding:8px 9px;font-size:13px;gap:6px}}
+/* billing (admins) */
+.bills{display:none;max-width:1400px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-direction:column;gap:14px}
+body[data-mode="bill"] .bills{display:flex}
+body[data-mode="bill"] .main,body[data-mode="bill"] .tabs{display:none!important}
+.bills .d-head .status{white-space:normal}
+.bl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bl-month{display:flex;align-items:center;gap:4px}
+.bl-month select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;font-weight:600;min-width:160px}
+.bl-month .btn{padding:7px 11px;font-size:15px;line-height:1}
+.bl-mnote{margin-top:-6px;white-space:normal}
+#blParties button{display:inline-flex;align-items:center;gap:6px}
+#blParties:empty{display:none}
+.bl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+#blParties button[aria-pressed="true"] .bl-dot{background:#FFC46B}
+#blParties button[aria-pressed="true"] .pill-n{background:rgba(255,255,255,.22);color:inherit}
+.bl-body{display:flex;flex-direction:column;gap:14px}
+.bl-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:start}
+.bl-name{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.bl-who .sub{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.45}
+.bl-new{margin-top:8px;font-size:13px;color:var(--warn);display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;line-height:1.45}
+.bl-dl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bl-nos{grid-column:1/-1;display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.bl-nos .f{width:200px}
+.bl-nos>.sub{font-size:12.5px;color:var(--muted);padding-bottom:9px;flex:1 1 220px}
+.banner.warn{background:color-mix(in srgb,var(--warn) 9%,var(--panel));border-color:color-mix(in srgb,var(--warn) 38%,var(--line))}
+.bl-t{min-width:1000px}
+.bl-t.steel{min-width:1320px}
+.bl-t td.bl-wr{min-width:120px;max-width:240px;overflow-wrap:anywhere}
+.bl-t tr.bl-flag td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.bl-t .bl-fl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bl-t .bl-fl .chip.sm{margin-left:0;white-space:normal}
+.bl-t tfoot td{font-weight:700;background:var(--field);border-top:2px solid var(--line);border-bottom:none;padding:10px 8px}
+.bl-t tbody tr:last-child td{border-bottom:none}
+.bl-out summary{cursor:pointer;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
+.bl-outl{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.bl-or{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--field)}
+.bl-or .sub{color:var(--muted)}
+.bl-or .btn{margin-left:auto}
+#blEdForm,#blSetForm{display:flex;flex-direction:column;gap:10px}
+.modal-in .grid.bl-g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modal-in .grid.bl-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bl-lrs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.bl-note{font-size:12.5px;color:var(--muted);line-height:1.45}
+.bl-note.warn{color:var(--warn)}
+.bl-calc{font-size:13px;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.bl-calc b{font-variant-numeric:tabular-nums}
+.bl-p{border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.bl-p summary{cursor:pointer;padding:10px 12px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+.bl-p summary .sub{font-size:12.5px;color:var(--muted)}
+.bl-p[open] summary{border-bottom:1px solid var(--line)}
+.bl-p>.grid{padding:10px 12px 0}
+.bl-p>.bl-pad{padding:0 12px}
+.bl-p>.bl-prm{padding:8px 12px 12px;display:flex;justify-content:flex-end}
+.bl-p .f input,.bl-p .f select{background:var(--panel)}
+.bl-p[data-fmt="steel"] .bl-std{display:none}
+#blPList{display:flex;flex-direction:column;gap:8px}
+.bl-rh{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 6px;line-height:1.4}
+.bl-rh small{font-weight:400}
+.bl-rates,#blDests,#blVehs{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.bl-rates:empty,#blDests:empty,#blVehs:empty{display:none}
+.bl-rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 110px auto auto;gap:6px;align-items:center}
+.bl-row2{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:6px;align-items:center}
+.bl-rate input:not([type]),.bl-rate input[inputmode],.bl-row2 input{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 8px;min-width:0;width:100%}
+.bl-rate .cu-chk{font-size:12.5px;white-space:nowrap}
+@media (max-width:760px){.bl-head{grid-template-columns:minmax(0,1fr)}.bl-dl{justify-content:flex-start}.bl-nos .f{width:auto;flex:1 1 160px}
+  .modal-in .grid.bl-g3{grid-template-columns:minmax(0,1fr)}.bl-rate{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bl-rate .cu-chk{justify-self:start}.bl-rate .btn{justify-self:end}}
+@media (max-width:560px){.modal-in .grid.bl-g2{grid-template-columns:minmax(0,1fr)}.modal-in .grid.bl-g2 .f.w2{grid-column:auto}.bl-row2{grid-template-columns:minmax(0,1fr) 96px auto}.bl-month select{min-width:0}}
+/* v49: eight sections (with Billing) fit on one line from 1366px when the buttons are compact */
+@media (max-width:1599px) and (min-width:1101px){.nav button{padding:8px 9px;font-size:13px;gap:6px}}
+@media (max-width:1365px) and (min-width:1101px){.nav button{padding:8px 6px;gap:5px}.theme-btn span{display:none}}
 @media (max-width:560px){.nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.nav::-webkit-scrollbar{display:none}.nav button{flex:1 0 auto;min-width:48px;padding:6px 5px}#custForm .grid{grid-template-columns:minmax(0,1fr)}.cu-row{flex-direction:column;align-items:stretch}.cu-btns{justify-content:flex-start}}
 
 </style>
@@ -523,6 +592,7 @@ body:not([data-bookmgr="yes"]) .book-only{display:none!important}
       <button type="button" id="vPlc" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg><span>Placements</span><em class="pill-n" id="plOpenN"></em></button>
       <button type="button" id="vForm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span>LR Form</span></button>
       <button type="button" id="vPay" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>Payments</span><em class="pill-n red" id="payBadge" hidden></em></button>
+      <button type="button" id="vBill" class="admin-only" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg><span>Billing</span></button>
       <button type="button" id="vDash" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Dashboard</span></button>
       <button type="button" id="vReq" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5"/></svg><span>Requests</span><em class="pill-n red" id="reqBadge" hidden>0</em></button>
       <button type="button" id="vInbox" class="admin-only" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 10h6M9 13.5h4"/></svg><span>WhatsApp</span><em class="pill-n red" id="waBadge" hidden>0</em></button>
@@ -595,6 +665,14 @@ body:not([data-bookmgr="yes"]) .book-only{display:none!important}
   <div class="pl-bar"><div class="seg" id="payTabs" role="group" aria-label="Filter payments"></div>
     <input id="payQ" type="search" placeholder="Search LR, vehicle, vendor, party…" aria-label="Search payments"></div>
   <div class="card tablecard"><div class="tablewrap" id="payList"></div></div>
+</section>
+<section class="bills" id="bills">
+  <div class="d-head"><div><h1>Billing</h1><div class="status" id="blSum">Monthly annexures for the parties you bill, made from your LRs.</div></div>
+    <div class="bl-top"><div class="bl-month"><button type="button" class="btn ghost" id="blPrev" aria-label="Previous month">&lsaquo;</button><select id="blMonth" aria-label="Bill month"></select><button type="button" class="btn ghost" id="blNext" aria-label="Next month">&rsaquo;</button></div>
+      <button type="button" class="btn" id="blSetBtn">Billing settings</button></div></div>
+  <div class="status bl-mnote" id="blMNote"></div>
+  <div class="seg" id="blParties" role="group" aria-label="Billed party"></div>
+  <div class="bl-body" id="blBody"></div>
 </section>
 <section class="inbox" id="inbox">
   <div class="wa-wrap">
@@ -691,6 +769,24 @@ body:not([data-bookmgr="yes"]) .book-only{display:none!important}
     <div id="mgrList" class="mgr-list"></div>
     <div class="status dirty" id="mgrErr" role="status"></div>
     <div class="modal-btns"><button class="btn ghost" id="mgrClose" type="button">Cancel</button><button class="btn primary" id="mgrSave" type="button">Save managers</button></div>
+  </div>
+</div>
+<div class="modal" id="blEdBox" hidden>
+  <div class="modal-in" role="dialog" aria-labelledby="blEdTitle">
+    <h3 id="blEdTitle">Trip</h3>
+    <div class="status" id="blEdSub"></div>
+    <div id="blEdForm"></div>
+    <div class="status dirty" id="blEdErr" role="status"></div>
+    <div class="modal-btns"><button class="btn ghost" id="blEdClose" type="button">Cancel</button><button class="btn primary" id="blEdSave" type="button">Save</button></div>
+  </div>
+</div>
+<div class="modal" id="blSetBox" hidden>
+  <div class="modal-in wide" role="dialog" aria-labelledby="blSetTitle">
+    <h3 id="blSetTitle">Billing settings</h3>
+    <div class="status">Parties and rates for the annexures. A rate change also applies to past months when you open them again, so keep a copy of every annexure you send.</div>
+    <div id="blSetForm"></div>
+    <div class="status dirty" id="blSetErr" role="status"></div>
+    <div class="modal-btns"><button class="btn ghost" id="blSetClose" type="button">Cancel</button><button class="btn primary" id="blSetSave" type="button">Save settings</button></div>
   </div>
 </div>
 <div class="modal" id="plcBox" hidden>
@@ -1235,7 +1331,7 @@ async function startSession(j){
 }
 
 function signOut(msg){
-  token="";me=null;unlocked=false;SIGN="";all=[];listLoaded=false;sharedParties=[];requests=[];placements=[];bookings=[];copyQ.length=0;$("vBook").hidden=true;$("custBox").hidden=true;document.body.dataset.bookmgr="no";document.body.dataset.mode="plc";["vBook","vForm","vPlc","vPay","vDash","vReq","vInbox"].forEach(id=>$(id).setAttribute("aria-pressed",String(id==="vPlc")));waData={msgs:[],names:{}};waSel=null;
+  token="";me=null;unlocked=false;SIGN="";all=[];listLoaded=false;sharedParties=[];requests=[];placements=[];bookings=[];copyQ.length=0;$("vBook").hidden=true;$("custBox").hidden=true;document.body.dataset.bookmgr="no";$("vBill").hidden=true;$("blEdBox").hidden=true;$("blSetBox").hidden=true;billS=null;billErr="";billMonth="";billParty="";document.body.dataset.mode="plc";["vBook","vForm","vPlc","vPay","vBill","vDash","vReq","vInbox"].forEach(id=>$(id).setAttribute("aria-pressed",String(id==="vPlc")));waData={msgs:[],names:{}};waSel=null;
   try{localStorage.removeItem("lrToken");localStorage.removeItem(CACHE_KEY)}catch(e){}
   $("who").textContent="";renderList();status();schedule();
   $("sentTo").textContent="";$("codeIn").value="";
@@ -1284,6 +1380,7 @@ async function refresh(first,pre){
     fillLists();renderList();
     if(first&&!dirty&&all.length)load(all[0]);
     status();schedule();renderReqBadge();renderDash();renderReqs();renderPlc();renderPay();renderBookBadge();renderBookings();
+    renderBillTab();if(document.body.dataset.mode==="bill")renderBilling();
     if(!(pre&&pre.cached)&&Array.isArray(j.needCopy)&&isAdmin())j.needCopy.forEach(no=>queueCopy(no));
     if(isAdmin()&&settings.wa)loadInbox(true);
     if(!pre||!pre.cached)saveCache(j);
@@ -1580,11 +1677,12 @@ $("rqSend").onclick=async()=>{
 /* ===================== Views ===================== */
 function setMode(m){
   if(m!=="form"&&!unlocked){showLock("Sign in first.");return}
+  if(m==="bill"&&!isAdmin())m="plc";
   document.body.dataset.mode=m;
   if(m==="inbox"&&!isAdmin())m="plc";
-  ["vBook","vForm","vPlc","vPay","vDash","vReq","vInbox"].forEach(id=>$(id).setAttribute("aria-pressed",String(id==={book:"vBook",form:"vForm",plc:"vPlc",pay:"vPay",dash:"vDash",reqs:"vReq",inbox:"vInbox"}[m])));
+  ["vBook","vForm","vPlc","vPay","vBill","vDash","vReq","vInbox"].forEach(id=>$(id).setAttribute("aria-pressed",String(id==={book:"vBook",form:"vForm",plc:"vPlc",pay:"vPay",bill:"vBill",dash:"vDash",reqs:"vReq",inbox:"vInbox"}[m])));
   try{localStorage.setItem("lrMode",m)}catch(e){}
-  if(m==="pay")renderPay();if(m==="inbox")renderInbox();if(m==="dash")renderDash();if(m==="reqs")renderReqs();if(m==="plc")renderPlc();if(m==="book")renderBookings();if(m==="form")requestAnimationFrame(fit);
+  if(m==="pay")renderPay();if(m==="inbox")renderInbox();if(m==="dash")renderDash();if(m==="reqs")renderReqs();if(m==="plc")renderPlc();if(m==="book")renderBookings();if(m==="bill")renderBilling();if(m==="form")requestAnimationFrame(fit);
   {const ab=document.querySelector(".nav button[aria-pressed=\"true\"]"),nv=document.querySelector(".nav");if(ab&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft+=ab.getBoundingClientRect().left-nv.getBoundingClientRect().left-(nv.clientWidth-ab.offsetWidth)/2}
   window.scrollTo(0,0);
 }
@@ -2507,6 +2605,707 @@ $("mgrSave").onclick=async()=>{
   catch(e){$("mgrErr").textContent=e.message}
   finally{b.disabled=false;b.textContent="Save managers"}
 };
+
+/* ===================== Billing (admins): monthly annexures made from the LRs, one per Billed To party ===================== */
+// Parties, rates, per-LR changes and bill numbers live in the Sheet's "Billing Data" tab (actions billing, billSave, billSetup, billNo).
+// A trip goes in the bill of the month after its LR date unless it is moved. Only "To Be Billed" LRs are billed.
+// Standard annexure (rate per trip; LRs of one vehicle on one day with the same consignor or consignee are one trip),
+// steel annexure (Naresh, Pavitra: rate per MT with minimum weight slabs, extra drops, and an unloading annexure).
+let billS=null,billErr="",billLoad=null,billAt=0,billMonth="",billParty="",blG=[],blRows=[],blEdRow=null,blSetDirty=false,blSetArmed=0,blUid=0;
+const blNoT={};
+const BL_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const BL_GST="Note: All amounts above are without GST. Please refer to the GST invoice for the invoice value including GST.";
+const BL_SLABS=["A",1,3,6,7,9,10];
+const BL_AT="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js";
+const blMonthName=m=>{const p=String(m||"").split("-").map(Number);return (BL_MONTHS[p[1]-1]||"")+" "+p[0]};
+const blShift=(m,n)=>{const p=m.split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1+n,1)).toISOString().slice(0,7)};
+const blR2=n=>Math.round((Number(n)||0)*100)/100;
+const blR3=n=>Math.round((Number(n)||0)*1000)/1000;
+const blF2=n=>blR2(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const blMT=n=>(Number(n)||0).toFixed(3);
+const blRs=n=>"Rs. "+blF2(n);
+const blVeh=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const blDmy=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[3]}-${m[2]}-${m[1]}`:d||""};
+const blDshort=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${+m[3]} ${MON[+m[2]-1]}`:d||""};
+const blSteel=()=>(billS&&billS.setup&&billS.setup.steel)||{destinations:[],vehicles:[],extraRate:0,unloadRate:0,prefix:""};
+const blParties=()=>(billS&&billS.setup&&billS.setup.parties)||[];
+const blTbb=d=>!d.freight||d.freight==="To Be Billed";
+const blSort=(a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.lrNo).localeCompare(String(b.lrNo),undefined,{numeric:true});
+const blLrNo=d=>d.kind==="client"&&d.clientLrNo?String(d.clientLrNo):String(d.lrNo);
+const blNumOrText=v=>/^[1-9]\d{0,14}$/.test(String(v))?Number(v):String(v||"");
+const blShortName=s=>String(s||"").replace(/\b(private|pvt|limited|ltd|llp)\b\.?/gi,"").replace(/\s+/g," ").trim().slice(0,40);
+const blShort=g=>g.party?(g.party.short||g.party.name):g.name;
+const blCur=()=>blG.find(g=>g.pid===billParty)||null;
+const blNo=(g,k)=>((billS&&billS.billnos)||{})[billMonth+":"+g.pid+":"+k]||"";
+const blLetter=()=>String((billS&&billS.setup&&billS.setup.letterhead)||"").split("\n").map(s=>s.trim()).filter(Boolean);
+
+/* --- which party an LR is billed to: GSTIN first, then the name (common short forms and Pvt Ltd / Limited ignored) --- */
+const BL_ABBR={engg:"engineering",engr:"engineering",eng:"engineering",ind:"industries",inds:"industries",indus:"industries",industry:"industries",svcs:"services",servs:"services",
+  ent:"enterprises",entp:"enterprises",enterprise:"enterprises",mfg:"manufacturing",intl:"international",corp:"corporation",corpn:"corporation",tech:"technology",techno:"technology",technologies:"technology",bros:"brothers",assoc:"associates"};
+const BL_DROP={ms:1,messrs:1,pvt:1,private:1,ltd:1,limited:1,llp:1};
+function blKey(s){return String(s||"").toLowerCase().replace(/\bm\s*\/\s*s\b/g," ").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(w=>w&&!BL_DROP[w]).map(w=>BL_ABBR[w]||w).join("")}
+const blGst=s=>String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
+function blPartyOf(d){
+  const b=bill(d),g=blGst(b.gst),k=blKey(b.name);let best=null,bs=0;
+  blParties().forEach(p=>{let s=0;
+    if(g.length===15&&p.gstin&&p.gstin===g)s=100;
+    else if(k)[p.name].concat(String(p.aliases||"").split(/[,;\n]+/)).map(blKey).filter(Boolean).forEach(pk=>{
+      if(pk===k)s=Math.max(s,50);else if(Math.min(pk.length,k.length)>=6&&(k.startsWith(pk)||pk.startsWith(k)))s=Math.max(s,10+Math.min(pk.length,k.length)/100)});
+    if(s>bs){bs=s;best=p}});
+  return best;
+}
+const blPid=(p,name)=>p?(blKey(p.name).slice(0,60)||"party"):(blKey(name).slice(0,60)||"none");
+const blPlace=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function blPm(place,target){const a=blPlace(place),b=blPlace(target);if(!a||!b)return 0;if(a===b)return 2;return b.length>=3&&a.includes(b)?1:0}
+
+/* --- the month's rows, per party --- */
+function blCompute(month){
+  const over=(billS&&billS.over)||{},G=new Map();
+  all.forEach(d=>{
+    if(!d.lrNo||d.deleted||!/^\d{4}-\d{2}/.test(d.date||""))return;
+    const o=over[d.lrNo]||{};if((o.month||blShift(d.date.slice(0,7),1))!==month)return;
+    const p=blPartyOf(d),b=bill(d),pid=blPid(p,b.name);
+    let g=G.get(pid);if(!g)G.set(pid,g={pid,party:p,fmt:p&&p.format==="steel"?"steel":"standard",names:{},gsts:{},lrs:[],skipped:[],notTbb:[]});
+    if(b.name)g.names[b.name]=(g.names[b.name]||0)+1;
+    {const x=blGst(b.gst);if(x)g.gsts[x]=(g.gsts[x]||0)+1}
+    (!blTbb(d)?g.notTbb:o.skip?g.skipped:g.lrs).push(d);
+  });
+  const top=o=>(Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||[""])[0],order=blParties().map(p=>blKey(p.name).slice(0,60));
+  return [...G.values()].filter(g=>g.lrs.length||g.skipped.length).map(g=>{
+    g.name=g.party?g.party.name:top(g.names)||"No billed party";g.gst=(g.party&&g.party.gstin)||top(g.gsts);
+    g.rows=g.fmt==="steel"?blSteelRows(g):blStdRows(g);g.sum=blSum(g);return g})
+    .sort((a,b)=>{if(a.pid==="none"||b.pid==="none")return a.pid==="none"?1:-1;const ia=order.indexOf(a.pid),ib=order.indexOf(b.pid);
+      if(ia>=0||ib>=0)return ia<0?1:ib<0?-1:ia-ib;return b.rows.length-a.rows.length||a.name.localeCompare(b.name)});
+}
+// "ATLR00014", "ATLR00015" -> "ATLR00014/15"; numbers that do not share a start are listed with commas
+function blAbbr(list){
+  list=[...new Set(list.map(x=>String(x||"").trim()).filter(Boolean))];if(list.length<2)return list[0]||"";
+  const a=list[0],parts=[];
+  for(const x of list.slice(1)){
+    let p=0;while(p<a.length&&p<x.length&&a[p]===x[p])p++;
+    const suf=x.slice(Math.min(p,Math.max(0,x.length-2))),dig=/^\d+$/.test(a)&&/^\d+$/.test(x);
+    if(x.length!==a.length||!/^\d+$/.test(suf)||(p<3&&!dig))return list.join(", ");
+    parts.push(suf);
+  }
+  return a+"/"+parts.join("/");
+}
+function blJoin(a){const seen=new Set();return a.map(x=>String(x||"").trim()).filter(x=>{const k=blKey(x);if(!k||seen.has(k))return false;seen.add(k);return true}).join(" & ")}
+function blRouteRate(p,d){
+  if(!p)return{rate:null,src:"none"};
+  let best=null,bs=0;
+  (p.rates||[]).forEach(r=>{
+    const one=(place,target)=>target?blPm(place,target):-1;
+    const sc=(f,t)=>{const a=one(f,r.from),b=one(t,r.to);return a===0||b===0?0:(a>0?10+a:0)+(b>0?10+b:0)};
+    let s=sc(d.lp,d.dest);if(r.both)s=Math.max(s,sc(d.dest,d.lp));
+    if(s>bs){bs=s;best=r}});
+  if(best)return{rate:best.rate,src:"route",txt:`${best.from||"Any place"} to ${best.to||"any place"}${best.both?", both ways":""}`};
+  if(p.defaultRate!==null&&p.defaultRate!==undefined&&p.defaultRate!=="")return{rate:Number(p.defaultRate),src:"party"};
+  return{rate:null,src:"none"};
+}
+function blStdRows(g){
+  const over=billS.over||{},rows=[];
+  g.lrs.slice().sort(blSort).forEach(d=>{
+    const sep=!!(over[d.lrNo]||{}).sep,v=blVeh(d.veh),cn=blKey(d.cnorName),ce=blKey(d.cneeName);
+    let r=null;
+    if(!sep){
+      if(d.placementNo)r=rows.find(x=>!x.sep&&x.lrs.some(y=>y.placementNo===d.placementNo));
+      if(!r&&v)r=rows.find(x=>!x.sep&&x.veh===v&&x.date===d.date&&x.lrs.some(y=>(cn&&blKey(y.cnorName)===cn)||(ce&&blKey(y.cneeName)===ce)));
+    }
+    if(r)r.lrs.push(d);else rows.push({lrs:[d],date:d.date,veh:v,sep});
+  });
+  rows.forEach(r=>{
+    const d0=r.lrs[0],ov=r.lrs.map(x=>over[x.lrNo]||{}).find(o=>typeof o.rate==="number");
+    r.lrNo=blAbbr(r.lrs.map(blLrNo));r.inv=blAbbr(r.lrs.map(x=>x.inv));r.cnor=blJoin(r.lrs.map(x=>x.cnorName));r.cnee=blJoin(r.lrs.map(x=>x.cneeName));r.vehTxt=d0.veh||"";
+    if(ov){r.rate=ov.rate;r.src="trip";r.srcTxt=""}else{const m=blRouteRate(g.party,d0);r.rate=m.rate;r.src=m.src;r.srcTxt=m.txt||""}
+    r.amount=Number(r.rate)||0;r.flags=r.amount>0?[]:["No rate"];
+  });
+  return rows;
+}
+function blDestOf(d){
+  const ds=blSteel().destinations||[],pick=s=>{let b=null,bs=0;ds.forEach(x=>{const m=blPm(s,x.name);if(m>bs||(m&&m===bs&&x.name.length>b.name.length)){bs=m;b=x}});return b};
+  let m=pick(d.dest);if(m)return Object.assign({src:"lr"},m);
+  m=pick(d.cneeAddr);return m?Object.assign({src:"address"},m):null;
+}
+const blOwnVeh=v=>{const k=blVeh(v);return k?(blSteel().vehicles||[]).find(x=>blVeh(x.no)===k)||null:null};
+function blBilled(net,own,slab){
+  if(own){const s=own.slabs.map(Number).sort((a,b)=>a-b).find(x=>net<=x);return s===undefined?net:s}
+  if(slab===undefined||slab===null||slab===""||slab==="A")return net;
+  return Math.max(Number(slab),net);
+}
+function blSteelRows(g){
+  const st=blSteel(),over=billS.over||{},xr=Number(st.extraRate)||0,ur=Number(st.unloadRate)||0;
+  const rows=g.lrs.slice().sort(blSort).map(d=>{
+    const o=over[d.lrNo]||{},lrNet=blR3(totals(d).n),net=typeof o.net==="number"?o.net:lrNet,auto=blDestOf(d);
+    const dm=o.dest?((st.destinations||[]).find(x=>x.name===o.dest)||{name:o.dest,rate:null}):auto;
+    const own=blOwnVeh(d.veh),slab=own?null:(o.slab!==undefined?o.slab:"A"),billed=blBilled(net,own,slab);
+    const rate=typeof o.rate==="number"?o.rate:dm&&dm.rate!==null?Number(dm.rate)||0:0,drops=o.drops||(o.extra?1:0);
+    const r={lrs:[d],date:d.date,lrNo:blLrNo(d),vehTxt:d.veh||"",inv:String(d.inv||""),cnee:d.cneeName||"",dest:dm?dm.name:"",destSrc:o.dest?"set":auto?auto.src:"",
+      net,lrNet,own,slab,billed,rate,rateSrc:typeof o.rate==="number"?"trip":"dest",extraName:o.extra||"",drops,sep:!!o.sep,unloadRate:ur};
+    r.freight=billed*rate;r.extra=drops*xr;r.total=r.freight+r.extra;r.unload=net*ur;r.amount=r.total;
+    r.flags=[];if(!r.dest)r.flags.push("Pick the destination");else if(!(rate>0))r.flags.push("No rate");
+    if(!(net>0))r.flags.push("No net weight");else if(net>60)r.flags.push("Check the weight");
+    return r});
+  rows.forEach(r=>{if(r.sep||!blVeh(r.vehTxt))return;const t=rows.find(x=>x!==r&&!x.sep&&x.date===r.date&&blVeh(x.vehTxt)===blVeh(r.vehTxt));if(t){r.dup=t.lrNo;r.flags.push("Same vehicle and date as "+t.lrNo)}});
+  return rows;
+}
+function blSum(g){
+  const s={trips:g.rows.length,lrs:g.lrs.length,amount:0,net:0,freight:0,extra:0,unload:0,veh:new Set(),flags:0};
+  g.rows.forEach(r=>{s.amount+=r.amount||0;s.net+=g.fmt==="steel"?r.net||0:0;s.freight+=r.freight||0;s.extra+=r.extra||0;s.unload+=r.unload||0;if(blVeh(r.vehTxt))s.veh.add(blVeh(r.vehTxt));if(r.flags.length)s.flags++});
+  s.grand=g.fmt==="steel"?s.freight+s.extra+s.unload:s.amount;
+  return s;
+}
+
+/* --- loading and the view --- */
+function renderBillTab(){const b=$("vBill");if(b)b.hidden=!(settings&&settings.billing)}
+function loadBilling(force){
+  if(billLoad&&!force)return billLoad;
+  billErr="";
+  billLoad=api("billing",{},45000).then(j=>{billS=j;billAt=Date.now();billLoad=null;if(document.body.dataset.mode==="bill")renderBilling()})
+    .catch(e=>{billLoad=null;if(!billS)billErr=e.message||"Could not load billing.";else toast(e.message);if(document.body.dataset.mode==="bill")renderBilling()});
+  return billLoad;
+}
+function blFillMonths(){
+  const sel=$("blMonth"),now=today().slice(0,7);let lo=now,hi=blShift(now,1);
+  all.forEach(d=>{if(/^\d{4}-\d{2}/.test(d.date||"")){const m=blShift(d.date.slice(0,7),1);if(m<lo)lo=m;if(m>hi)hi=m}});
+  Object.values((billS&&billS.over)||{}).forEach(o=>{if(o&&o.month){if(o.month<lo)lo=o.month;if(o.month>hi)hi=o.month}});
+  if(billMonth<lo)lo=billMonth;if(billMonth>hi)hi=billMonth;
+  const ms=[];for(let m=hi;m>=lo&&ms.length<120;m=blShift(m,-1))ms.push(m);
+  const sig=ms.join(",");if(sel.dataset.sig!==sig){sel.dataset.sig=sig;sel.innerHTML=ms.map(m=>`<option value="${m}">${blMonthName(m)}</option>`).join("")}
+  sel.value=billMonth;$("blPrev").disabled=billMonth<=ms[ms.length-1];$("blNext").disabled=billMonth>=ms[0];
+}
+function renderBilling(){
+  if(!$("bills")||!unlocked)return;
+  if(!billMonth)billMonth=today().slice(0,7);
+  if(!billS){
+    $("blParties").innerHTML="";$("blSum").textContent="Monthly annexures for the parties you bill, made from your LRs.";$("blMNote").textContent="";
+    $("blBody").innerHTML=billErr?`<div class="card empty">${esc(billErr)}<div style="margin-top:10px"><button type="button" class="btn" data-act="blRetry">Try again</button></div></div>`:`<div class="card empty">Loading billing…</div>`;
+    if(!billLoad&&!billErr)loadBilling();return;
+  }
+  const fa=document.activeElement,fid=fa&&fa.id&&$("bills").contains(fa)?fa.id:"",fs=fid&&fa.selectionStart!=null?[fa.selectionStart,fa.selectionEnd]:null;
+  blFillMonths();
+  blG=blCompute(billMonth);
+  if(!blG.some(g=>g.pid===billParty))billParty=(blG.find(g=>g.rows.length)||blG[0]||{}).pid||"";
+  const trips=blG.reduce((a,g)=>a+g.rows.length,0),amt=blG.reduce((a,g)=>a+g.sum.grand,0);
+  $("blSum").textContent=blG.length?`${blMonthName(billMonth)}: ${blG.length} part${blG.length>1?"ies":"y"}, ${trips} trip${trips===1?"":"s"}, ${blRs(amt)} without GST.`:`Monthly annexures for the parties you bill, made from your LRs.`;
+  $("blMNote").textContent=`This bill has the trips dated ${blMonthName(blShift(billMonth,-1))}, plus any trips you moved to ${blMonthName(billMonth)}.`;
+  $("blParties").innerHTML=blG.map(g=>`<button type="button" data-blp="${esc(g.pid)}" aria-pressed="${g.pid===billParty}">${esc(blShort(g))}<em class="pill-n">${g.rows.length}</em>${g.sum.flags?`<i class="bl-dot" title="${g.sum.flags} need attention"></i>`:""}</button>`).join("");
+  const g=blCur();blRows=g?g.rows:[];
+  $("blBody").innerHTML=g?blBodyHTML(g):`<div class="card empty">No LRs to bill in ${esc(blMonthName(billMonth))}. A trip goes in the bill of the month after its LR date.</div>`;
+  if(fid&&$(fid)){const x=$(fid);x.focus();if(fs)try{x.setSelectionRange(fs[0],fs[1])}catch(e){}}
+}
+function blBodyHTML(g){
+  const s=g.sum,st=g.fmt==="steel",P=g.party,mn=blMonthName(billMonth);
+  const nos=st?[["freight","Freight bill no."],["unloading","Unloading bill no."]]:[["annexure","Bill number"]];
+  const rateTxt=!st&&P?(P.defaultRate!==null&&P.defaultRate!==undefined?rs(P.defaultRate)+" a trip":"")+((P.rates||[]).length?`${P.defaultRate!=null?", ":""}${P.rates.length} route rate${P.rates.length>1?"s":""}`:""):"";
+  const meta=[g.gst?"GSTIN "+g.gst:"",st?"Steel annexure: freight and unloading, per MT":"Standard annexure: rate per trip",rateTxt].filter(Boolean).join(" · ");
+  const sets=st?blG.filter(x=>x.fmt==="steel"&&x.rows.length).map(blShort):[],dis=g.rows.length?"":" disabled";
+  let h=`<div class="card bl-head"><div class="bl-who"><div class="bl-name">M/s ${esc(g.name)}</div><div class="sub">${esc(meta)}</div>
+    ${P?"":g.pid==="none"?`<div class="bl-new">These LRs have no Billed To party. Open each LR from Edit and fill in Billed To.</div>`
+      :`<div class="bl-new">Not in your billing settings yet, so it gets the standard annexure with no rates. <button type="button" class="btn sm" data-act="blSetup">Set up this party</button></div>`}</div>
+    <div class="bl-dl"><button type="button" class="btn primary" data-act="blXlsx"${dis}>Excel</button><button type="button" class="btn" data-act="blPdf"${dis}>PDF</button><button type="button" class="btn ghost" data-act="blPdfC"${dis}>PDF (classic)</button></div>
+    <div class="bl-nos">${nos.map(([k,l])=>`<div class="f"><label for="blNo_${k}">${l}</label><input id="blNo_${k}" data-blno="${k}" maxlength="40" value="${esc(blNo(g,k))}" placeholder="Not given yet" autocomplete="off"></div>`).join("")}
+      <span class="sub" id="blNoNote">${st&&sets.length>1?`The steel file has every steel party billed this month: ${esc(sets.join(", "))}.`:`Printed on the annexure. Saved as you type.`}</span></div></div>`;
+  if(s.flags)h+=`<div class="banner warn"><div><b>${s.flags} trip${s.flags>1?"s need":" needs"} attention.</b> Look for the marked rows below and use Edit to fix them. You can still download the annexure.</div></div>`;
+  const k=(l,v,sub)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  h+=`<div class="kpis">${st?k("Trips",s.trips,"")+k("Net weight",blMT(s.net)+" MT","")+k("Freight + extra",blRs(s.freight+s.extra),"")+k("Unloading",blRs(s.unload),"")+k("Total without GST",blRs(s.grand),"Bill for "+mn)
+    :k("Trips",s.trips,s.lrs!==s.trips?`from ${s.lrs} LRs`:"")+k("Vehicles",s.veh.size,"")+k("Total without GST",blRs(s.amount),"Bill for "+mn)}</div>`;
+  h+=`<div class="card tablecard"><div class="tablewrap">${g.rows.length?(st?blSteelTable(g):blStdTable(g)):`<div class="empty">No trips left in this bill.</div>`}</div></div>`;
+  const out=g.skipped.map(d=>[d,1]).concat(g.notTbb.map(d=>[d,0])).sort((a,b)=>blSort(a[0],b[0]));
+  if(out.length)h+=`<details class="card bl-out"${g.rows.length?"":" open"}><summary>Not in this bill <em class="pill-n">${out.length}</em></summary><div class="bl-outl">${out.map(([d,sk])=>
+    `<div class="bl-or"><b>${esc(blLrNo(d))}</b><span>${esc(fd(d.date))}</span><span>${esc(d.veh||"")}</span><span class="sub">${esc([d.cnorName,d.cneeName].filter(Boolean).join(" to "))}</span>
+     <span class="sub">${sk?"Left out of the bill":`Freight is ${esc(d.freight)}, so it is not billed`}</span>${sk?`<button type="button" class="btn ghost sm" data-blput="${esc(d.lrNo)}">Put back</button>`:`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}">Open LR</button>`}</div>`).join("")}</div></details>`;
+  return h;
+}
+const blFlags=r=>r.flags.length?`<span class="bl-fl">${r.flags.map(f=>`<span class="chip sm transit">${esc(f)}</span>`).join("")}</span>`:"";
+function blStdTable(g){
+  const src=r=>r.src==="trip"?"Set for this trip":r.src==="route"?r.srcTxt:r.src==="party"?"Party rate":"No rate";
+  return `<table class="dt bl-t"><thead><tr><th>Sr.</th><th>Date</th><th>Vehicle</th><th>LR No.</th><th>Invoice No.</th><th>Consigner</th><th>Consignee</th><th class="r">Rate (Rs.)</th><th></th></tr></thead><tbody>${g.rows.map((r,i)=>
+    `<tr class="${r.flags.length?"bl-flag":""}"><td>${i+1}</td><td class="nw">${esc(fd(r.date))}</td><td class="nw">${esc(r.vehTxt)}</td>
+     <td class="nw"><b>${esc(r.lrNo)}</b>${r.lrs.length>1?`<div class="sub">${r.lrs.length} LRs, one trip</div>`:""}${blFlags(r)}</td><td class="bl-wr">${esc(r.inv)}</td>
+     <td class="bl-wr">${esc(r.cnor)}</td><td class="bl-wr">${esc(r.cnee)}</td>
+     <td class="r nw">${r.amount>0?`<b>${blF2(r.rate)}</b>`:"<b>-</b>"}<div class="sub">${esc(src(r))}</div></td>
+     <td class="nw"><button type="button" class="btn ghost sm" data-ble="${i}">Edit</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="7">Total without GST</td><td class="r nw">${blF2(g.sum.amount)}</td><td></td></tr></tfoot></table>`;
+}
+function blSteelTable(g){
+  const s=g.sum,dsub=r=>r.destSrc==="address"?"From the consignee address":r.destSrc==="set"?"Set for this trip":"";
+  return `<table class="dt bl-t steel"><thead><tr><th>LR No.</th><th>Date</th><th>Vehicle</th><th>Inv.</th><th>Destination</th><th>Consignee</th><th>Extra</th><th class="r">Net MT</th><th class="r">Min. MT</th><th class="r">Rate</th><th class="r">Freight (A)</th><th class="r">Extra (B)</th><th class="r">Total (A+B)</th><th class="r">Unloading</th><th></th></tr></thead><tbody>${g.rows.map((r,i)=>
+    `<tr class="${r.flags.length?"bl-flag":""}"><td class="nw"><b>${esc(r.lrNo)}</b>${blFlags(r)}</td><td class="nw">${esc(blDshort(r.date))}</td><td class="nw">${esc(r.vehTxt)}</td><td class="nw">${esc(r.inv)}</td>
+     <td class="nw">${r.dest?esc(r.dest):"<b>-</b>"}${dsub(r)?`<div class="sub">${dsub(r)}</div>`:""}</td><td class="bl-wr">${esc(r.cnee)}</td><td class="nw">${esc(r.extraName)}${r.drops>1?` <span class="sub">x${r.drops}</span>`:""}</td>
+     <td class="r nw">${blMT(r.net)}</td><td class="r nw">${blMT(r.billed)}<div class="sub">${r.own?"Own vehicle":r.slab==="A"?"Actuals":"Min. "+esc(r.slab)+" MT"}</div></td><td class="r nw">${blF2(r.rate)}</td>
+     <td class="r nw">${blF2(r.freight)}</td><td class="r nw">${r.extra?blF2(r.extra):""}</td><td class="r nw"><b>${blF2(r.total)}</b></td><td class="r nw">${blF2(r.unload)}</td>
+     <td class="nw"><button type="button" class="btn ghost sm" data-ble="${i}">Edit</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="7">Total without GST</td><td class="r nw">${blMT(s.net)}</td><td></td><td></td><td class="r nw">${blF2(s.freight)}</td><td class="r nw">${blF2(s.extra)}</td><td class="r nw">${blF2(s.freight+s.extra)}</td><td class="r nw">${blF2(s.unload)}</td><td></td></tr></tfoot></table>`;
+}
+
+/* --- one trip: rate, bill month, leave out, separate trips; for steel also destination, weight, minimum and extra drops --- */
+function blMonthOpts(d,cur){
+  const base=d.date.slice(0,7),dm=blShift(base,1),ms=[0,1,2,3,4].map(n=>blShift(base,n));if(cur&&!ms.includes(cur))ms.push(cur);
+  return ms.sort().map(m=>`<option value="${m}"${m===(cur||dm)?" selected":""}>${blMonthName(m)}${m===dm?" (usual)":""}</option>`).join("");
+}
+function blOpenEdit(i){
+  const g=blCur(),r=blRows[i];if(!g||!r)return;
+  blEdRow={r,g};
+  const over=billS.over||{},o0=over[r.lrs[0].lrNo]||{},st=g.fmt==="steel",d0=r.lrs[0];
+  $("blEdTitle").textContent="Trip "+r.lrNo;
+  $("blEdSub").textContent=[fd(r.date),r.vehTxt,[d0.lp,d0.dest].filter(Boolean).join(" to ")].filter(Boolean).join(" · ");
+  const lrBtns=`<div class="bl-lrs">${r.lrs.length>1?"LRs in this trip:":"LR:"} ${r.lrs.map(d=>`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}" title="Open the LR">${esc(d.lrNo)}</button>`).join("")}</div>`;
+  const skip=`<label class="cu-chk"><input type="checkbox" id="blE_skip"> Leave this trip out of the bill</label>`;
+  let h=lrBtns;
+  if(!st){
+    const auto=blRouteRate(g.party,d0),own=r.lrs.map(x=>over[x.lrNo]||{}).find(o=>typeof o.rate==="number"),autoTxt=auto.rate!=null?`${rs(auto.rate)}, ${auto.src==="route"?"the rate for "+auto.txt:"the party rate"}`:"";
+    const canList=!!(d0.lp&&d0.dest&&g.pid!=="none");
+    h+=`<div class="grid bl-g2"><div class="f"><label for="blE_rate">Rate for this trip (Rs.)</label><input id="blE_rate" inputmode="decimal" value="${own?esc(own.rate):""}" placeholder="${auto.rate!=null?esc(auto.rate):"No rate yet"}"></div>
+      <div class="f"><label for="blE_month">Bill month</label><select id="blE_month">${blMonthOpts(d0,o0.month)}</select></div></div>
+      <div class="sub bl-note">${autoTxt?`Leave the rate empty to use ${esc(autoTxt)}.`:`There is no rate for this trip yet. Type it here, or add rates in Billing settings.`}</div>
+      ${canList?`<label class="cu-chk"><input type="checkbox" id="blE_list"> Save this rate for every ${esc(blShort(g))} trip from ${esc(d0.lp)} to ${esc(d0.dest)}</label>`:""}
+      ${r.lrs.length>1?`<label class="cu-chk"><input type="checkbox" id="blE_sep"> Bill these ${r.lrs.length} LRs as separate trips</label>`:r.sep?`<label class="cu-chk"><input type="checkbox" id="blE_sep" checked> Billed on its own, not combined with other LRs of this vehicle and day</label>`:""}
+      ${g.pid==="none"?`<div class="bl-note warn">This LR has no Billed To party. Open the LR to fill it in.</div>`:""}${skip}`;
+  }else{
+    const ds=blSteel().destinations||[],auto=blDestOf(d0),own=r.own;
+    h+=`<div class="sub bl-note">Destination on the LR: <b>${esc(d0.dest||"none")}</b>. Net weight on the LR: <b>${blMT(r.lrNet)} MT</b>.</div>
+      <div class="grid bl-g2">
+      <div class="f"><label for="blE_dest">Destination (rate list)</label><select id="blE_dest"><option value="">${auto?`Automatic: ${esc(auto.name)}`:"Automatic: no match, pick one"}</option>${ds.map(x=>`<option value="${esc(x.name)}"${o0.dest===x.name?" selected":""}>${esc(x.name)} (Rs. ${esc(x.rate)} per MT)</option>`).join("")}${o0.dest&&!ds.some(x=>x.name===o0.dest)?`<option value="${esc(o0.dest)}" selected>${esc(o0.dest)} (not in the list)</option>`:""}</select></div>
+      <div class="f"><label for="blE_net">Net weight (MT)</label><input id="blE_net" inputmode="decimal" value="${blMT(r.net)}"></div>
+      <div class="f"><label for="blE_slab">Minimum weight${own?" (own vehicle)":""}</label><select id="blE_slab"${own?" disabled":""}>${own?`<option>Slabs ${esc(own.slabs.join(", "))} MT</option>`:BL_SLABS.map(x=>`<option value="${x}"${String(r.slab)===String(x)?" selected":""}>${x==="A"?"Actuals (no minimum)":x+" MT"}</option>`).join("")}</select></div>
+      <div class="f"><label for="blE_rate">Rate per MT (Rs.)</label><input id="blE_rate" inputmode="decimal" value="${typeof o0.rate==="number"?esc(o0.rate):""}" placeholder="From the destination"></div>
+      <div class="f"><label for="blE_extra">Extra delivery to</label><input id="blE_extra" maxlength="60" value="${esc(o0.extra||"")}" placeholder="Name of the extra drop"></div>
+      <div class="f"><label for="blE_drops">Extra drops</label><input id="blE_drops" inputmode="numeric" value="${o0.drops?esc(o0.drops):""}" placeholder="${o0.extra?"1":"0"}"></div>
+      <div class="f w2"><label for="blE_month">Bill month</label><select id="blE_month">${blMonthOpts(d0,o0.month)}</select></div></div>
+      <div class="bl-calc" id="blE_calc"></div>
+      ${r.dup||r.sep?`<label class="cu-chk"><input type="checkbox" id="blE_sep"${r.sep?" checked":""}> This is a separate trip${r.dup?` from ${esc(r.dup)}`:""}, not the same trip</label>`:""}${skip}`;
+  }
+  $("blEdForm").innerHTML=h;$("blEdErr").textContent="";$("blEdBox").hidden=false;
+  if(st)blEdCalc();
+  setTimeout(()=>{const x=$(st?"blE_dest":"blE_rate");if(x)try{x.focus({preventScroll:true})}catch(e){}},30);
+}
+function blEdVals(){
+  const v=id=>{const x=$(id);return x?x.value.trim():""},ch=id=>{const x=$(id);return !!(x&&x.checked)};
+  return{rate:v("blE_rate"),month:v("blE_month"),dest:v("blE_dest"),net:v("blE_net"),slab:v("blE_slab"),extra:v("blE_extra"),drops:v("blE_drops"),skip:ch("blE_skip"),sep:$("blE_sep")?ch("blE_sep"):null,list:ch("blE_list")};
+}
+function blEdCalc(){
+  const c=$("blE_calc");if(!c||!blEdRow)return;
+  const r=blEdRow.r,V=blEdVals(),st=blSteel(),ds=st.destinations||[],auto=blDestOf(r.lrs[0]);
+  const dm=V.dest?ds.find(x=>x.name===V.dest):auto,net=num(V.net),rate=V.rate!==""?num(V.rate):dm?Number(dm.rate)||0:0;
+  const slab=r.own?null:(V.slab||"A"),drops=V.drops!==""?Math.max(0,Math.round(num(V.drops)||0)):(V.extra?1:0);
+  if(net===null||rate===null){c.innerHTML=`<span>Enter the weight and rate as numbers.</span>`;return}
+  const billed=blBilled(net,r.own,slab),fr=billed*rate,ex=drops*(Number(st.extraRate)||0),un=net*(Number(st.unloadRate)||0);
+  c.innerHTML=`<span>Billed <b>${blMT(billed)} MT</b> at <b>Rs. ${blF2(rate)}</b></span><span>Freight <b>${blRs(fr)}</b></span>${ex?`<span>Extra <b>${blRs(ex)}</b></span>`:""}<span>Unloading <b>${blRs(un)}</b></span>`;
+}
+async function blSaveEdit(){
+  if(!blEdRow)return;
+  const {r,g}=blEdRow,st=g.fmt==="steel",V=blEdVals(),over=billS.over||{},err=m=>{$("blEdErr").textContent=m};
+  const rate=V.rate===""?null:num(V.rate);
+  if(V.rate!==""&&(rate===null||rate<0))return err("Enter the rate as a number, like 9500.");
+  if(V.list&&rate===null)return err("Type the rate to save for this route.");
+  let net=null,drops=0;
+  if(st){net=num(V.net);if(net===null||net<0||net>100)return err("Enter the net weight in MT, like 7.014.");
+    drops=V.drops===""?0:num(V.drops);if(drops===null||drops<0||drops>50)return err("Enter the number of extra drops, like 1.")}
+  const lrs={},d0=r.lrs[0];
+  r.lrs.forEach((d,i)=>{
+    const was=over[d.lrNo]||{},o=Object.assign({},was);
+    if(V.month&&V.month!==blShift(d.date.slice(0,7),1))o.month=V.month;else delete o.month;
+    if(V.skip)o.skip=true;else delete o.skip;
+    if(V.sep!==null){if(V.sep)o.sep=true;else delete o.sep}
+    if(!st){if(i===0&&rate!==null&&!V.list)o.rate=rate;else delete o.rate}
+    else{
+      if(V.dest)o.dest=V.dest;else delete o.dest;
+      if(Math.abs(net-r.lrNet)>0.0005)o.net=blR3(net);else delete o.net;
+      if(!r.own&&V.slab&&V.slab!=="A")o.slab=Number(V.slab);else delete o.slab;
+      if(rate!==null)o.rate=rate;else delete o.rate;
+      if(V.extra)o.extra=V.extra;else delete o.extra;
+      if(drops&&!(V.extra&&drops===1))o.drops=Math.round(drops);else delete o.drops;
+    }
+    if(JSON.stringify(o)!==JSON.stringify(was))lrs[d.lrNo]=Object.keys(o).length?o:null;
+  });
+  const b=$("blEdSave");b.disabled=true;b.textContent="Saving…";err("");
+  try{
+    if(V.list)billS=await api("billSetup",{setup:blSetupWithRate(g,d0,rate)},60000);
+    if(Object.keys(lrs).length)billS=await api("billSave",{lrs},60000);
+    billAt=Date.now();$("blEdBox").hidden=true;blEdRow=null;renderBilling();
+    toast(V.list?`Saved. ${rs(rate)} is now the rate from ${d0.lp} to ${d0.dest}.`:V.skip?"Trip left out of this bill.":"Trip saved.");
+  }catch(e){err(e.message)}
+  finally{b.disabled=false;b.textContent="Save"}
+}
+function blSetupWithRate(g,d,rate){
+  const setup=JSON.parse(JSON.stringify(billS.setup||{parties:[],steel:{}}));setup.parties=setup.parties||[];
+  let p=g.party&&setup.parties.find(x=>x.name===g.party.name);
+  if(!p){p={name:g.name,short:blShortName(g.name),format:"standard",prefix:blShortName(g.name),gstin:g.gst&&g.gst.length===15?g.gst:"",aliases:"",defaultRate:null,rates:[]};setup.parties.push(p)}
+  p.rates=p.rates||[];const ex=p.rates.find(x=>blPlace(x.from)===blPlace(d.lp)&&blPlace(x.to)===blPlace(d.dest));
+  if(ex)ex.rate=rate;else p.rates.push({from:d.lp,to:d.dest,rate,both:false});
+  return setup;
+}
+async function blPutBack(no,btn){
+  const o=Object.assign({},(billS.over||{})[no]||{});delete o.skip;btn.disabled=true;
+  try{billS=await api("billSave",{lrs:{[no]:Object.keys(o).length?o:null}},60000);renderBilling();toast(`${no} is back in the bill.`)}
+  catch(e){toast(e.message);btn.disabled=false}
+}
+async function blSaveNo(key,v){
+  const [month,party,kind]=key.split(":");
+  try{await api("billNo",{month,party,kind,value:v},45000);const n=$("blNoNote");if(n&&billMonth===month&&billParty===party)n.textContent=v?"Bill number saved.":"Bill number cleared."}
+  catch(e){toast("Could not save the bill number: "+e.message)}
+}
+
+/* --- settings: parties, formats, rates, steel destinations and vehicles, letterhead --- */
+const blPartySum=p=>[p.format==="steel"?"Steel annexure":"Standard annexure",p.format!=="steel"&&p.defaultRate!=null&&p.defaultRate!==""?rs(p.defaultRate)+" a trip":"",p.format!=="steel"&&(p.rates||[]).length?(p.rates.length+" route rate"+(p.rates.length>1?"s":"")):""].filter(Boolean).join(", ");
+function blPartyHTML(p,open){
+  const u="blp"+(++blUid),f=(k,l,inp,w)=>`<div class="f${w?" "+w:""}"><label for="${u}_${k}">${l}</label>${inp.replace("<input","<input id=\""+u+"_"+k+"\"").replace("<select","<select id=\""+u+"_"+k+"\"")}</div>`;
+  return `<details class="bl-p" data-fmt="${p.format==="steel"?"steel":"standard"}"${open?" open":""}><summary><b>${esc(p.name||"New party")}</b> <span class="sub">${esc(blPartySum(p))}</span></summary>
+   <div class="grid bl-g2">
+   ${f("name","Name on the annexure",`<input data-pf="name" maxlength="120" value="${esc(p.name||"")}">`,"w2")}
+   ${f("short","Short name <small>(for the tabs and sheet names)</small>",`<input data-pf="short" maxlength="40" value="${esc(p.short||"")}">`)}
+   ${f("format","Annexure format",`<select data-pf="format"><option value="standard"${p.format!=="steel"?" selected":""}>Standard: rate per trip</option><option value="steel"${p.format==="steel"?" selected":""}>Steel: per MT, freight and unloading</option></select>`)}
+   ${f("gstin","GSTIN",`<input data-pf="gstin" maxlength="15" autocapitalize="characters" value="${esc(p.gstin||"")}">`)}
+   ${f("prefix","File name",`<input data-pf="prefix" maxlength="60" value="${esc(p.prefix||"")}" placeholder="${esc(p.short||p.name||"")}">`,"bl-std")}
+   ${f("aliases","Other names on your LRs <small>(separated by commas)</small>",`<input data-pf="aliases" maxlength="300" value="${esc(p.aliases||"")}">`,"w2")}
+   ${f("defaultRate","Rate per trip, any route (Rs.)",`<input data-pf="defaultRate" inputmode="decimal" value="${p.defaultRate==null?"":esc(p.defaultRate)}">`,"bl-std")}
+   </div>
+   <div class="bl-std bl-pad"><div class="bl-rh">Route rates <small>(used before the rate per trip. Leave From or To empty for any place.)</small></div><div class="bl-rates">${(p.rates||[]).map(blRateHTML).join("")}</div>
+   <button type="button" class="btn sm" data-sact="addRate">+ Add route rate</button></div>
+   <div class="bl-prm"><button type="button" class="btn ghost sm danger" data-sact="delParty">Remove this party</button></div></details>`;
+}
+const blRateHTML=r=>`<div class="bl-rate"><input data-rf="from" maxlength="60" placeholder="From" aria-label="From" value="${esc(r.from||"")}"><input data-rf="to" maxlength="60" placeholder="To" aria-label="To" value="${esc(r.to||"")}"><input data-rf="rate" inputmode="decimal" placeholder="Rate (Rs.)" aria-label="Rate (Rs.)" value="${r.rate==null?"":esc(r.rate)}"><label class="cu-chk"><input type="checkbox" data-rf="both"${r.both?" checked":""}> Both ways</label><button type="button" class="btn ghost sm" data-sact="delRow">Remove</button></div>`;
+const blDestHTML=d=>`<div class="bl-row2"><input data-df="name" maxlength="60" placeholder="Destination" aria-label="Destination" value="${esc(d.name||"")}"><input data-df="rate" inputmode="decimal" placeholder="Rate per MT" aria-label="Rate per MT (Rs.)" value="${d.rate==null?"":esc(d.rate)}"><button type="button" class="btn ghost sm" data-sact="delRow">Remove</button></div>`;
+const blVehHTML=v=>`<div class="bl-row2"><input data-vf="no" maxlength="15" placeholder="Vehicle no." aria-label="Vehicle no." value="${esc(v.no||"")}"><input data-vf="slabs" placeholder="1, 3, 7" aria-label="Minimum weight slabs (MT)" value="${esc((v.slabs||[]).join(", "))}"><button type="button" class="btn ghost sm" data-sact="delRow">Remove</button></div>`;
+function blOpenSet(add){
+  if(!billS)return;const S=billS.setup||{},st=S.steel||{};
+  const names=[...new Set(all.map(d=>bill(d).name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  $("blSetForm").innerHTML=`<div class="vsec">Parties you bill <small>(an LR belongs to a party by its Billed To GSTIN or name)</small></div>
+    <div id="blPList">${(S.parties||[]).map(p=>blPartyHTML(p,false)).join("")}</div>
+    <div class="cu-add"><input id="blNewParty" list="blPartyNames" placeholder="Billed party name from your LRs" aria-label="Party to add"><button type="button" class="btn sm" data-sact="addParty">+ Add party</button></div>
+    <datalist id="blPartyNames">${names.map(n=>`<option value="${esc(n)}"></option>`).join("")}</datalist>
+    <div class="vsec">Steel annexure <small>(rate per MT, with a separate unloading annexure)</small></div>
+    <div class="grid bl-g3"><div class="f"><label for="blStPrefix">File name</label><input id="blStPrefix" maxlength="60" value="${esc(st.prefix||"")}"></div>
+      <div class="f"><label for="blStExtra">Extra delivery (Rs. per drop)</label><input id="blStExtra" inputmode="decimal" value="${st.extraRate==null?"":esc(st.extraRate)}"></div>
+      <div class="f"><label for="blStUnload">Unloading (Rs. per MT)</label><input id="blStUnload" inputmode="decimal" value="${st.unloadRate==null?"":esc(st.unloadRate)}"></div></div>
+    <div class="bl-rh">Destinations and their rate per MT</div><div id="blDests">${(st.destinations||[]).map(blDestHTML).join("")}</div><div><button type="button" class="btn sm" data-sact="addDest">+ Add destination</button></div>
+    <div class="bl-rh">Own vehicles and their minimum weight slabs (MT) <small>(other vehicles are billed on actual weight unless you set a minimum)</small></div><div id="blVehs">${(st.vehicles||[]).map(blVehHTML).join("")}</div><div><button type="button" class="btn sm" data-sact="addVeh">+ Add vehicle</button></div>
+    <div class="vsec">PDF letterhead</div><div class="f"><label for="blLetter">Up to 3 lines printed under ADITYA TRANSPORT (address, phone, GSTIN)</label><textarea id="blLetter" rows="3" maxlength="400">${esc(S.letterhead||"")}</textarea></div>`;
+  $("blSetErr").textContent="";blSetDirty=false;$("blSetBox").hidden=false;$("blSetBox").querySelector(".modal-in").scrollTop=0;
+  if(add)blAddPartyEl({name:add.name,short:blShortName(add.name),format:"standard",prefix:blShortName(add.name),gstin:add.gst&&add.gst.length===15?add.gst:"",aliases:"",defaultRate:null,rates:[]});
+}
+function blAddPartyEl(p){
+  $("blPList").insertAdjacentHTML("beforeend",blPartyHTML(p,true));blSetDirty=true;
+  const el=$("blPList").lastElementChild;try{el.scrollIntoView({block:"nearest"})}catch(e){}
+  const f=el.querySelector(p.name?'[data-pf="defaultRate"]':'[data-pf="name"]');if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},30);
+}
+function blReadSet(){
+  const fail=m=>{throw new Error(m)},parties=[],seen={};
+  $("blPList").querySelectorAll(".bl-p").forEach(el=>{
+    const v=k=>{const x=el.querySelector(`[data-pf="${k}"]`);return x?x.value.trim():""},name=v("name");
+    const rates=[];el.querySelectorAll(".bl-rate").forEach(r=>{const q=k=>r.querySelector(`[data-rf="${k}"]`),f=q("from").value.trim(),t=q("to").value.trim(),rt=q("rate").value.trim();
+      if(!f&&!t&&!rt)return;const nm=name||"the new party";
+      if(!f&&!t)fail(`A route rate of ${nm} needs a From or a To place.`);if(num(rt)===null||num(rt)<0)fail(`Enter the rate from ${f||"any place"} to ${t||"any place"} (${nm}) as a number.`);
+      rates.push({from:f,to:t,rate:num(rt),both:q("both").checked})});
+    if(!name){if(v("defaultRate")||rates.length||v("gstin"))fail("Every party needs its name. Fill it in, or remove that party.");return}
+    const k=blKey(name);if(!k)fail(`"${name}" is not a usable party name.`);if(seen[k])fail(`${name} is in the list twice. Keep one.`);seen[k]=1;
+    const dr=v("defaultRate");if(dr&&(num(dr)===null||num(dr)<0))fail(`Enter the rate per trip of ${name} as a number.`);
+    const gst=blGst(v("gstin"));if(gst&&gst.length!==15)fail(`The GSTIN of ${name} should have 15 characters.`);
+    parties.push({name,short:v("short")||blShortName(name),format:v("format")==="steel"?"steel":"standard",prefix:v("prefix"),gstin:gst,aliases:v("aliases"),defaultRate:dr?num(dr):null,rates});
+  });
+  const destinations=[];$("blDests").querySelectorAll(".bl-row2").forEach(r=>{const n=r.querySelector('[data-df="name"]').value.trim(),rt=r.querySelector('[data-df="rate"]').value.trim();
+    if(!n&&!rt)return;if(!n)fail("A steel destination is missing its name.");if(num(rt)===null||num(rt)<0)fail(`Enter the rate per MT for ${n} as a number.`);
+    if(destinations.some(x=>blPlace(x.name)===blPlace(n)))fail(`${n} is in the destinations twice. Keep one.`);destinations.push({name:n,rate:num(rt)})});
+  const vehicles=[];$("blVehs").querySelectorAll(".bl-row2").forEach(r=>{const n=blVeh(r.querySelector('[data-vf="no"]').value),raw=r.querySelector('[data-vf="slabs"]').value.trim();
+    const sl=raw.split(/[,\s]+/).filter(Boolean).map(Number);if(!n&&!raw)return;if(!n)fail("A vehicle is missing its number.");
+    if(!sl.length||sl.some(x=>!(x>0&&x<=100)))fail(`Enter the minimum weight slabs of ${n} in MT, like 1, 3, 7.`);vehicles.push({no:n,slabs:sl.sort((a,b)=>a-b)})});
+  const xr=$("blStExtra").value.trim(),ur=$("blStUnload").value.trim();
+  if((xr&&num(xr)===null)||(ur&&num(ur)===null))fail("Enter the extra delivery and unloading rates as numbers.");
+  const lines=$("blLetter").value.split("\n").map(s=>s.trim()).filter(Boolean);if(lines.length>3)fail("The letterhead can have up to 3 lines.");
+  return{letterhead:lines.join("\n"),parties,steel:{prefix:$("blStPrefix").value.trim(),extraRate:num(xr)||0,unloadRate:num(ur)||0,destinations,vehicles}};
+}
+async function blSaveSet(){
+  let setup;try{setup=blReadSet()}catch(e){$("blSetErr").textContent=e.message;return}
+  const b=$("blSetSave");b.disabled=true;b.textContent="Saving…";$("blSetErr").textContent="";
+  try{billS=await api("billSetup",{setup},60000);billAt=Date.now();blSetDirty=false;$("blSetBox").hidden=true;renderBilling();toast("Billing settings saved.")}
+  catch(e){$("blSetErr").textContent=e.message}
+  finally{b.disabled=false;b.textContent="Save settings"}
+}
+function blCloseSet(){
+  if(blSetDirty&&Date.now()-blSetArmed>4000){blSetArmed=Date.now();$("blSetErr").textContent="You have unsaved changes. Click Cancel again to discard them.";return}
+  blSetDirty=false;$("blSetBox").hidden=true;
+}
+
+/* --- downloads --- */
+const blFile=s=>String(s).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();
+async function blDownload(a,btn){
+  const g=blCur();if(!g||!g.rows.length)return;
+  const st=g.fmt==="steel",sets=st?blG.filter(x=>x.fmt==="steel"&&x.rows.length):[g];
+  const base=blFile(((st?blSteel().prefix:g.party&&g.party.prefix)||(st?"Steel":blShort(g)))+" "+blMonthName(billMonth));
+  const lbl=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";
+  try{
+    if(a==="blXlsx"){saveBlob(await (st?blXlsxSteel(sets):blXlsxStd(g)),base+".xlsx");toast(`Downloaded ${base}.xlsx`)}
+    else{
+      if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      await loadScript(BL_AT);
+      if(!window.jspdf||!window.jspdf.jsPDF.API.autoTable)throw new Error("Could not load the PDF table tool. Check your internet connection.");
+      const cl=a==="blPdfC",doc=st?blPdfSteel(sets,cl):blPdfStd(g,cl),name=`${base} (${cl?"classic":"modern"}).pdf`;
+      saveBlob(doc.output("blob"),name);toast(`Downloaded ${name}`);
+    }
+  }catch(e){toast(e.message||"Could not make the file. Try again.")}
+  finally{btn.disabled=false;btn.textContent=lbl}
+}
+
+/* a small Excel (.xlsx) writer on JSZip: fonts, borders, number formats, merged cells, formulas with their values, the logo, A4 landscape fit to width */
+const xlEsc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const xlCol=n=>{let s="";n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+function xlBook(){return{sheets:[],fonts:['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'],fk:{"11||":0},fmts:{},xfs:['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],xk:{}}}
+function xlStyle(B,s){
+  if(!s)return 0;
+  const fk=[s.sz||11,s.b?1:"",s.i?1:""].join("|");
+  if(B.fk[fk]===undefined){B.fk[fk]=B.fonts.length;B.fonts.push(`<font>${s.b?"<b/>":""}${s.i?"<i/>":""}<sz val="${s.sz||11}"/><name val="Calibri"/><family val="2"/></font>`)}
+  const nf=!s.fmt?0:s.fmt==="#,##0.00"?4:(B.fmts[s.fmt]=B.fmts[s.fmt]||164+Object.keys(B.fmts).length);
+  const key=[B.fk[fk],nf,s.box?1:0,s.h||"",s.v||"",s.wrap?1:0].join("|");
+  if(B.xk[key]===undefined){
+    const al=s.h||s.v||s.wrap?`<alignment${s.h?` horizontal="${s.h}"`:""}${s.v?` vertical="${s.v}"`:""}${s.wrap?' wrapText="1"':""}/>`:"";
+    B.xk[key]=B.xfs.length;B.xfs.push(`<xf numFmtId="${nf}" fontId="${B.fk[fk]}" fillId="0" borderId="${s.box?1:0}" xfId="0"${nf?' applyNumberFormat="1"':""} applyFont="1"${s.box?' applyBorder="1"':""}${al?` applyAlignment="1">${al}</xf>`:"/>"}`)}
+  return B.xk[key];
+}
+function xlSheet(B,name){const S={name,cells:{},rows:{},cols:[],merges:[],img:null};B.sheets.push(S);return S}
+function xlSet(B,S,r,c,v,st){(S.cells[r]=S.cells[r]||{})[c]={v,s:xlStyle(B,st)}}
+function xlCell(ref,x){
+  const s=x.s?` s="${x.s}"`:"",v=x.v;
+  if(v===null||v===undefined||v==="")return `<c r="${ref}"${s}/>`;
+  if(typeof v==="number")return `<c r="${ref}"${s}><v>${isFinite(v)?v:0}</v></c>`;
+  if(v.f)return `<c r="${ref}"${s}><f>${xlEsc(v.f)}</f><v>${isFinite(v.v)?v.v:0}</v></c>`;
+  if(v.d){const p=String(v.d).split("-").map(Number);return `<c r="${ref}"${s}><v>${(Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(1899,11,30))/864e5}</v></c>`}
+  const t=String(v).trim();return `<c r="${ref}"${s} t="inlineStr"><is><t${t.includes("\n")?' xml:space="preserve"':""}>${xlEsc(t)}</t></is></c>`;
+}
+const XL_X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',XL_NS="http://schemas.openxmlformats.org/",XL_R=XL_NS+"officeDocument/2006/relationships";
+function xlSheetXml(S,i){
+  const rs=[...new Set(Object.keys(S.cells).concat(Object.keys(S.rows)).map(Number))].sort((a,b)=>a-b);let maxC=Math.max(0,S.cols.length-1);
+  const data=rs.map(r=>{const cs=S.cells[r]||{},ks=Object.keys(cs).map(Number).sort((a,b)=>a-b);ks.forEach(c=>{if(c>maxC)maxC=c});
+    return `<row r="${r}"${S.rows[r]?` ht="${S.rows[r]}" customHeight="1"`:""}>${ks.map(c=>xlCell(xlCol(c)+r,cs[c])).join("")}</row>`}).join("");
+  return XL_X+`<worksheet xmlns="${XL_NS}spreadsheetml/2006/main" xmlns:r="${XL_R}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${xlCol(maxC)}${rs.length?rs[rs.length-1]:1}"/>`
+    +`<sheetViews><sheetView workbookViewId="0"${i?"":' tabSelected="1"'}/></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+    +(S.cols.length?`<cols>${S.cols.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:"")
+    +`<sheetData>${data}</sheetData>`+(S.merges.length?`<mergeCells count="${S.merges.length}">${S.merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:"")
+    +`<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>`
+    +(S.img?`<drawing r:id="rId1"/>`:"")+`</worksheet>`;
+}
+function xlDrawing(w,h){
+  const cx=Math.round(w*9525),cy=Math.round(h*9525);
+  return XL_X+`<xdr:wsDr xmlns:xdr="${XL_NS}drawingml/2006/spreadsheetDrawing" xmlns:a="${XL_NS}drawingml/2006/main" xmlns:r="${XL_R}"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/>`
+    +`<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>`
+    +`<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`;
+}
+async function xlBlob(B){
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+  const z=new JSZip(),ct=[],rel=(id,type,target)=>`<Relationship Id="${id}" Type="${type}" Target="${target}"/>`,rels=x=>XL_X+`<Relationships xmlns="${XL_NS}package/2006/relationships">${x}</Relationships>`;
+  B.sheets.forEach((S,i)=>{const k=i+1;z.file(`xl/worksheets/sheet${k}.xml`,xlSheetXml(S,i));ct.push(`<Override PartName="/xl/worksheets/sheet${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    if(!S.img)return;
+    z.file(`xl/worksheets/_rels/sheet${k}.xml.rels`,rels(rel("rId1",XL_R+"/drawing",`../drawings/drawing${k}.xml`)));
+    z.file(`xl/drawings/drawing${k}.xml`,xlDrawing(S.img.w,S.img.h));z.file(`xl/drawings/_rels/drawing${k}.xml.rels`,rels(rel("rId1",XL_R+"/image","../media/image1.png")));
+    ct.push(`<Override PartName="/xl/drawings/drawing${k}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`)});
+  if(B.sheets.some(S=>S.img))z.file("xl/media/image1.png",LOGO.split(",")[1],{base64:true});
+  const nf=Object.entries(B.fmts);
+  z.file("[Content_Types].xml",XL_X+`<Types xmlns="${XL_NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>`
+    +`<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+    +`<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>${ct.join("")}</Types>`);
+  z.file("_rels/.rels",rels(rel("rId1",XL_R+"/officeDocument","xl/workbook.xml")+rel("rId2",XL_NS+"package/2006/relationships/metadata/core-properties","docProps/core.xml")+rel("rId3",XL_R+"/extended-properties","docProps/app.xml")));
+  z.file("docProps/core.xml",XL_X+`<cp:coreProperties xmlns:cp="${XL_NS}package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Aditya Transport</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`);
+  z.file("docProps/app.xml",XL_X+`<Properties xmlns="${XL_NS}officeDocument/2006/extended-properties"><Application>LR Desk</Application></Properties>`);
+  z.file("xl/workbook.xml",XL_X+`<workbook xmlns="${XL_NS}spreadsheetml/2006/main" xmlns:r="${XL_R}"><workbookPr/><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="20000" windowHeight="12000"/></bookViews><sheets>${B.sheets.map((S,i)=>`<sheet name="${xlEsc(S.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+  z.file("xl/_rels/workbook.xml.rels",rels(B.sheets.map((S,i)=>rel("rId"+(i+1),XL_R+"/worksheet",`worksheets/sheet${i+1}.xml`)).join("")+rel("rId"+(B.sheets.length+1),XL_R+"/styles","styles.xml")));
+  const thin='style="thin"><color auto="1"/>';
+  z.file("xl/styles.xml",XL_X+`<styleSheet xmlns="${XL_NS}spreadsheetml/2006/main">${nf.length?`<numFmts count="${nf.length}">${nf.map(([c,id])=>`<numFmt numFmtId="${id}" formatCode="${xlEsc(c)}"/>`).join("")}</numFmts>`:""}`
+    +`<fonts count="${B.fonts.length}">${B.fonts.join("")}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>`
+    +`<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left ${thin}</left><right ${thin}</right><top ${thin}</top><bottom ${thin}</bottom><diagonal/></border></borders>`
+    +`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${B.xfs.length}">${B.xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE"});
+}
+const XL_HEAD={sz:11,b:1,h:"center",v:"center",wrap:1,box:1};
+function blXlsxStd(g){
+  const B=xlBook(),S=xlSheet(B,"Annexure"),rows=g.rows,T=8+rows.length;
+  S.cols=[7,12,14,15,18,28,28,13];S.img={w:110,h:95};S.rows[7]=30;
+  xlSet(B,S,4,2,"ANNEXURE",{sz:12,b:1});xlSet(B,S,5,2,"Bill Number: "+blNo(g,"annexure"),{sz:12});xlSet(B,S,6,2,"To: M/s "+g.name,{sz:12,b:1});
+  ["Sr. No.","Date","Vehicle No.","LR No.","Invoice No.","Consigner","Consignee","Rate (Rs)"].forEach((h,c)=>xlSet(B,S,7,c,h,XL_HEAD));
+  const cs=(c,x)=>Object.assign({sz:12,h:"center",v:"center",box:1,wrap:c>=3&&c<=6?1:0},c===1?{fmt:"dd-mm-yyyy"}:c===7?{fmt:"#,##0.00"}:{},x||{});
+  rows.forEach((r,i)=>[i+1,{d:r.date},r.vehTxt,blNumOrText(r.lrNo),blNumOrText(r.inv),r.cnor,r.cnee,Number(r.rate)||0].forEach((v,c)=>xlSet(B,S,8+i,c,v,cs(c))));
+  for(let c=0;c<8;c++)xlSet(B,S,T,c,c===0?"Total (without GST)":c===7?{f:`SUM(H8:H${T-1})`,v:blR2(g.sum.amount)}:null,cs(c,{b:1}));
+  S.merges.push(`A${T}:G${T}`);xlSet(B,S,T+2,0,BL_GST,{sz:11,i:1});
+  return xlBlob(B);
+}
+function blXlsxSteel(sets){
+  const B=xlBook(),used=new Set(),F2="#,##0.00",F3="0.000";
+  const sheet=(name,widths,heads)=>{let n=name.replace(/[\[\]:*?\/\\]/g," ").replace(/\s+/g," ").trim().slice(0,31),k=2;while(used.has(n.toLowerCase()))n=name.slice(0,27).trim()+" "+k++;used.add(n.toLowerCase());
+    const S=xlSheet(B,n);S.cols=widths;S.img={w:120,h:104};S.rows[7]=48;xlSet(B,S,4,2,"ANNEXURE",{sz:12,b:1});heads.forEach((h,c)=>xlSet(B,S,7,c,h,XL_HEAD));return S};
+  const cs=(fmt,b,wrap)=>Object.assign({sz:12,h:"center",v:"center",box:1},fmt?{fmt}:{},b?{b:1}:{},wrap?{wrap:1}:{});
+  sets.forEach(g=>{
+    const nm=blShort(g),s=g.sum,rows=g.rows,T=8+rows.length,L=T-1;
+    let S=sheet(nm+" Freight Annexure",[9,12.5,8,12,18,10,9,10.5,9,12,9.5,12],["Consignment Date","Vehicle No.","Invoice No.","Destination","Consignee/ Receiving Name","Extra Delivery","Net Weight","Minimum Guaranty (MT)","Rate/Per MT (Rs)","Freight-Base Amt (Rs) (A)","Extra Delivery (Rs) (B)","Total (A+B)"]);
+    xlSet(B,S,5,2,"Bill Number: "+blNo(g,"freight"),{sz:12});xlSet(B,S,6,2,"To: M/s "+g.name,{sz:12,b:1});
+    const FF=["d-mmm","","","","","",F3,F3,"",F2,F2,F2];
+    rows.forEach((r,i)=>{const R=8+i;[{d:r.date},r.vehTxt,blNumOrText(r.inv),r.dest,r.cnee,r.extraName||null,blR3(r.net),blR3(r.billed),r.rate,{f:`H${R}*I${R}`,v:blR2(r.freight)},r.extra||null,{f:`J${R}+K${R}`,v:blR2(r.total)}]
+      .forEach((v,c)=>xlSet(B,S,R,c,v,cs(FF[c],0,c===4)))});
+    ["Total (without GST)",null,null,null,null,null,{f:`SUM(G8:G${L})`,v:blR3(s.net)},null,null,{f:`SUM(J8:J${L})`,v:blR2(s.freight)},{f:`SUM(K8:K${L})`,v:blR2(s.extra)},{f:`J${T}+K${T}`,v:blR2(s.freight+s.extra)}]
+      .forEach((v,c)=>xlSet(B,S,T,c,v,cs(c?FF[c]:"",1)));
+    S.merges.push(`A${T}:F${T}`);xlSet(B,S,T+2,0,BL_GST,{sz:11,i:1});
+    S=sheet(nm+" Unloading Annexure",[9,12.5,8,22,11,11,14],["Consignment Date","Vehicle No.","Invoice No.","Consignee/ Receiving Name","Net Weight","Rate/Per MT (Rs)","Labourer-Base Amt (Rs)"]);
+    xlSet(B,S,5,2,"Bill Number: "+blNo(g,"unloading"),{sz:12});xlSet(B,S,6,2,"To: M/s "+g.name,{sz:12,b:1});
+    const FU=["d-mmm","","","",F3,"",F2];
+    rows.forEach((r,i)=>{const R=8+i;[{d:r.date},r.vehTxt,blNumOrText(r.inv),r.cnee,blR3(r.net),r.unloadRate,{f:`E${R}*F${R}`,v:blR2(r.unload)}].forEach((v,c)=>xlSet(B,S,R,c,v,cs(FU[c],0,c===3)))});
+    ["Total (without GST)",null,null,null,{f:`SUM(E8:E${L})`,v:blR3(s.net)},null,{f:`SUM(G8:G${L})`,v:blR2(s.unload)}].forEach((v,c)=>xlSet(B,S,T,c,v,cs(c?FU[c]:"",1)));
+    S.merges.push(`A${T}:D${T}`);xlSet(B,S,T+2,0,BL_GST,{sz:11,i:1});
+  });
+  return xlBlob(B);
+}
+
+/* PDFs: modern (navy header) and classic (framed, Times), A4 landscape, like the earlier billing pages */
+const BL_NAVY=[31,52,128],BL_INK=[25,30,45],BL_GREY=[105,112,130],BL_RULE=[205,211,224],BL_TINT=[238,241,249];
+function blClassicTop(doc,title,left,mid,right){
+  const W=297,H=210,M=12;doc.setDrawColor(0);doc.setLineWidth(.5);doc.rect(M-4,6,W-2*M+8,H-12);
+  doc.addImage(LOGO,"PNG",M,9,22,19);
+  doc.setTextColor(0);doc.setFont("times","bold");doc.setFontSize(20);doc.text("ADITYA TRANSPORT",W/2,17,{align:"center"});
+  doc.setFont("times","normal");doc.setFontSize(9);blLetter().slice(0,2).forEach((l,i)=>doc.text(l,W/2,22+i*4,{align:"center"}));
+  doc.setLineWidth(.3);doc.line(M-4,31,W-M+4,31);
+  doc.setFont("times","bold");doc.setFontSize(13);doc.text(title,W/2,38,{align:"center"});
+  doc.setFontSize(10);doc.setFont("times","normal");doc.text(left,M,45);if(mid)doc.text(mid,W/2,45,{align:"center"});doc.text(right,W-M,45,{align:"right"});
+}
+const blClassicFrame=doc=>{doc.setDrawColor(0);doc.setLineWidth(.5);doc.rect(8,6,281,198)};
+function blModernTop(doc,title,sub,letterLines){
+  const W=297,M=12;
+  doc.setFillColor(...BL_NAVY);doc.rect(0,0,W,3,"F");doc.addImage(LOGO,"PNG",M,7,24,20.6);
+  doc.setTextColor(...BL_NAVY);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text("ADITYA TRANSPORT",M+28,15);
+  if(sub===null){doc.setTextColor(...BL_INK);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(title,M+28,21.5);
+    doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...BL_GREY);blLetter().slice(0,letterLines).forEach((l,i)=>doc.text(l,M+28,26+i*3.6))}
+  else{doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...BL_GREY);blLetter().slice(0,letterLines).forEach((l,i)=>doc.text(l,M+28,20.5+i*4));
+    doc.setTextColor(...BL_INK);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text(title,W-M,15,{align:"right"});
+    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...BL_GREY);doc.text(sub,W-M,21,{align:"right"})}
+  doc.setDrawColor(...BL_RULE);doc.setLineWidth(.3);doc.line(M,33,W-M,33);
+}
+const blModernTable=(extra)=>Object.assign({showFoot:"lastPage",showHead:"everyPage",theme:"plain",margin:{left:12,right:12,top:40,bottom:16},
+  styles:{font:"helvetica",fontSize:8.6,textColor:BL_INK,cellPadding:{top:1.5,bottom:1.5,left:2,right:2},valign:"middle",lineColor:BL_RULE,lineWidth:{bottom:.2}},
+  headStyles:{fillColor:BL_NAVY,textColor:[255,255,255],fontStyle:"bold",fontSize:7.8,valign:"middle",lineWidth:0},
+  footStyles:{fillColor:BL_TINT,textColor:BL_INK,fontStyle:"bold",lineWidth:{top:.4},lineColor:BL_NAVY},alternateRowStyles:{fillColor:[248,249,252]}},extra);
+const blClassicTable=(extra)=>Object.assign({theme:"grid",showFoot:"lastPage",margin:{left:12,right:12,top:14,bottom:14},
+  styles:{font:"times",fontSize:9,textColor:0,lineColor:0,lineWidth:.2,halign:"center",valign:"middle",cellPadding:1.6},
+  headStyles:{fillColor:[235,235,235],textColor:0,fontStyle:"bold"},footStyles:{fillColor:[235,235,235],textColor:0,fontStyle:"bold"}},extra);
+function blTotalBand(doc,lines,grand,minY,onNew){
+  const W=297,H=210,M=12,bw=92,x=W-M-bw;let y=doc.lastAutoTable.finalY+6;if(y>H-(lines.length?42:26)){doc.addPage();if(onNew)onNew();y=minY}
+  doc.setFontSize(9.5);
+  lines.forEach(([k,v])=>{doc.setFont("helvetica","normal");doc.setTextColor(...BL_GREY);doc.text(k,x,y);doc.setTextColor(...BL_INK);doc.text("Rs. "+blF2(v),W-M,y,{align:"right"});y+=5.5});
+  if(lines.length)y-=4;
+  doc.setFillColor(...BL_NAVY);doc.rect(x-3,y,bw+3,8.5,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Total (without GST)",x,y+5.6);doc.text("Rs. "+blF2(grand),W-M-2,y+5.6,{align:"right"});
+  doc.setTextColor(...BL_INK);doc.setFont("helvetica","italic");doc.setFontSize(9);doc.text(BL_GST,M,y+16);
+}
+function blPdfStd(g,classic){
+  const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}),W=297,H=210,M=12,no=blNo(g,"annexure");
+  const HEAD=["Sr. No.","Date","Vehicle No.","LR No.","Invoice No.","Consigner","Consignee","Rate (Rs)"];
+  const body=g.rows.map((r,i)=>[i+1,blDmy(r.date),r.vehTxt,r.lrNo,r.inv,r.cnor,r.cnee,blF2(r.rate)]),tot=g.sum.amount,cols={0:{cellWidth:14},5:{cellWidth:62},6:{cellWidth:62}};
+  if(classic){
+    blClassicTop(doc,"ANNEXURE",`To: M/s ${g.name}`,"",`Bill Number: ${no||"____________"}`);
+    doc.autoTable(blClassicTable({startY:49,head:[HEAD],body,foot:[[{content:"Total (without GST)",colSpan:7,styles:{halign:"center"}},blF2(tot)]],columnStyles:cols,
+      didParseCell:d=>{if(d.column.index===7&&d.section!=="head")d.cell.styles.halign="right"},didDrawPage:d=>{if(d.pageNumber>1)blClassicFrame(doc)}}));
+    let y=doc.lastAutoTable.finalY+7;if(y>H-14){doc.addPage();blClassicFrame(doc);y=20}
+    doc.setFont("times","italic");doc.setFontSize(10);doc.setTextColor(0);doc.text(BL_GST,M,y);
+    return doc;
+  }
+  const top=()=>{blModernTop(doc,"Annexure",null,2);
+    [["Billed to","M/s "+g.name,11],["Bill number",no||"-",22.5]].forEach(([k,v,y])=>{doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...BL_GREY);doc.text(k.toUpperCase(),W-M,y,{align:"right"});
+      doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...BL_INK);doc.text(String(v),W-M,y+4.8,{align:"right"})})};
+  top();
+  doc.autoTable(blModernTable({startY:37,head:[HEAD],body,foot:[[{content:"Total (without GST)",colSpan:7},blF2(tot)]],columnStyles:cols,
+    didParseCell:d=>{if(d.column.index===7)d.cell.styles.halign="right"},didDrawPage:d=>{if(d.pageNumber>1)top()}}));
+  blTotalBand(doc,[],tot,42,top);
+  return doc;
+}
+function blPdfSteel(sets,classic){
+  const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"}),H=210,M=12,mn=blMonthName(billMonth);
+  const fr=g=>g.rows.map(r=>[blDshort(r.date),r.vehTxt,r.inv,r.dest,r.cnee,r.extraName||"",blMT(r.net),blMT(r.billed),classic?blR2(r.rate):blF2(r.rate),blF2(r.freight),r.extra?blF2(r.extra):(classic?"":"-"),blF2(r.total)]);
+  const ur=g=>g.rows.map(r=>[blDshort(r.date),r.vehTxt,r.inv,r.cnee,blMT(r.net),classic?blR2(r.unloadRate):blF2(r.unloadRate),blF2(r.unload)]);
+  let first=true;
+  if(classic){
+    const page=(g,kind,no,head,body,foot,numFrom)=>{
+      if(!first)doc.addPage();first=false;
+      blClassicTop(doc,`ANNEXURE - ${kind.toUpperCase()}`,`To: M/s ${g.name}`,`Bill Number: ${no||"____________"}`,`Billing month: ${mn}`);
+      doc.autoTable(blClassicTable({startY:49,head:[head],body,foot:[foot],margin:{left:M,right:M,bottom:14},
+        didParseCell:d=>{if(d.column.index>=numFrom&&d.section!=="head")d.cell.styles.halign="right"},didDrawPage:d=>{if(d.pageNumber>1)blClassicFrame(doc)}}));
+      let y=doc.lastAutoTable.finalY+7;if(y>H-30){doc.addPage();blClassicFrame(doc);y=20}
+      doc.setFont("times","italic");doc.setFontSize(10);doc.setTextColor(0);doc.text(BL_GST,M,y);
+    };
+    sets.forEach(g=>{const s=g.sum;
+      page(g,"Freight",blNo(g,"freight"),["Consignment Date","Vehicle No.","Invoice No.","Destination","Consignee / Receiving Name","Extra Delivery","Net Weight","Minimum Guaranty (MT)","Rate/Per MT (Rs)","Freight-Base Amt (Rs) (A)","Extra Delivery (Rs) (B)","Total (A+B)"],
+        fr(g),[{content:"Total (without GST)",colSpan:6,styles:{halign:"center"}},blMT(s.net),"","",blF2(s.freight),blF2(s.extra),blF2(s.freight+s.extra)],6);
+      page(g,"Unloading",blNo(g,"unloading"),["Consignment Date","Vehicle No.","Invoice No.","Consignee / Receiving Name","Net Weight","Rate/Per MT (Rs)","Labourer-Base Amt (Rs)"],
+        ur(g),[{content:"Total (without GST)",colSpan:4,styles:{halign:"center"}},blMT(s.net),"",blF2(s.unload)],4)});
+    return doc;
+  }
+  const drawn={};let cur=["",""];
+  const newPage=(title,sub)=>{if(!first)doc.addPage();first=false;cur=[title,sub];drawn[doc.internal.getNumberOfPages()]=1;blModernTop(doc,title,sub,3)};
+  const table=(startY,head,body,foot,numFrom,colStyles)=>doc.autoTable(blModernTable({startY,head:[head],body,foot:[foot],columnStyles:colStyles||{},
+    didParseCell:d=>{if(d.column.index>=numFrom)d.cell.styles.halign="right"},
+    didDrawPage:()=>{const n=doc.internal.getCurrentPageInfo().pageNumber;if(!drawn[n]){drawn[n]=1;blModernTop(doc,cur[0],cur[1],3)}}}));
+  const meta=(items,y)=>{const W=297,wts=items.map((_,i)=>i===0&&items.length>2?2:1),tw=wts.reduce((a,b)=>a+b,0);let xs=0;const xp=wts.map(w=>{const x=xs;xs+=w;return x});
+    doc.setFillColor(...BL_TINT);doc.roundedRect(M,y,W-2*M,11,1.5,1.5,"F");
+    items.forEach(([k,v],i)=>{const x=M+5+xp[i]/tw*(W-2*M);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...BL_GREY);doc.text(k.toUpperCase(),x,y+4.3);
+      doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...BL_INK);doc.text(String(v||"-"),x,y+8.9)});
+    return y+15};
+  newPage("Billing Summary",mn);
+  let y=meta([["Billing month",mn],["Prepared on",new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})]],38),grand=0;const srows=[];
+  sets.forEach(g=>{const s=g.sum;srows.push([g.name,"Freight",blNo(g,"freight"),s.trips,blMT(s.net),blF2(s.freight+s.extra)],[g.name,"Unloading",blNo(g,"unloading"),s.trips,blMT(s.net),blF2(s.unload)]);grand+=s.grand});
+  table(y,["Party","Annexure","Bill No.","Trips","Net Weight (MT)","Amount (Rs.)"],srows,[{content:"Total for "+mn+" (without GST)",colSpan:5},blF2(grand)],3);
+  doc.setFont("helvetica","italic");doc.setFontSize(9);doc.setTextColor(...BL_INK);doc.text(BL_GST,M,doc.lastAutoTable.finalY+8);
+  sets.forEach(g=>{const s=g.sum;
+    newPage("Freight Annexure",mn);y=meta([["Billed to","M/s "+g.name],["Bill number",blNo(g,"freight")]],37);
+    table(y,["Date","Vehicle No.","Invoice","Destination","Consignee","Extra Delivery","Net Wt (MT)","Min. Guarantee (MT)","Rate / MT","Freight (A)","Extra (B)","Total (A+B)"],fr(g),
+      [{content:"Total (without GST)",colSpan:6},blMT(s.net),"","",blF2(s.freight),blF2(s.extra),blF2(s.freight+s.extra)],6,{4:{cellWidth:38}});
+    blTotalBand(doc,[["Freight (A)",s.freight],["Extra delivery (B)",s.extra]],s.freight+s.extra,40);
+    newPage("Unloading Annexure",mn);y=meta([["Billed to","M/s "+g.name],["Bill number",blNo(g,"unloading")]],37);
+    table(y,["Date","Vehicle No.","Invoice","Consignee","Net Wt (MT)","Rate / MT","Labour Amount (Rs.)"],ur(g),[{content:"Total (without GST)",colSpan:4},blMT(s.net),"",blF2(s.unload)],4);
+    blTotalBand(doc,[[`Net weight ${blMT(s.net)} MT x Rs. ${blF2(blSteel().unloadRate||0)}`,s.unload]],s.unload,40)});
+  return doc;
+}
+
+/* --- events --- */
+$("vBill").onclick=()=>{setMode("bill");if(!billS||Date.now()-billAt>120000)loadBilling()};
+$("blMonth").addEventListener("change",()=>{billMonth=$("blMonth").value;renderBilling()});
+$("blPrev").onclick=()=>{billMonth=blShift(billMonth,-1);renderBilling()};
+$("blNext").onclick=()=>{billMonth=blShift(billMonth,1);renderBilling()};
+$("blSetBtn").onclick=()=>{if(billS)blOpenSet();else toast("Billing is still loading.")};
+$("bills").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t||t.disabled)return;
+  if(t.dataset.blp!==undefined){billParty=t.dataset.blp;renderBilling();return}
+  if(t.dataset.ble!==undefined)return blOpenEdit(+t.dataset.ble);
+  if(t.dataset.blput)return blPutBack(t.dataset.blput,t);
+  if(t.dataset.blopen)return openLR(t.dataset.blopen);
+  const a=t.dataset.act;
+  if(a==="blXlsx"||a==="blPdf"||a==="blPdfC")blDownload(a,t);
+  else if(a==="blSetup"){const g=blCur();if(g)blOpenSet({name:g.name,gst:g.gst})}
+  else if(a==="blRetry"){billErr="";loadBilling(true);renderBilling()}
+});
+$("bills").addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset.blno||!billS)return;const g=blCur();if(!g)return;
+  const key=billMonth+":"+g.pid+":"+t.dataset.blno,v=t.value.trim();(billS.billnos=billS.billnos||{})[key]=v;
+  const n=$("blNoNote");if(n)n.textContent="Saving…";clearTimeout(blNoT[key]);blNoT[key]=setTimeout(()=>blSaveNo(key,v),700);
+});
+$("blEdForm").addEventListener("input",blEdCalc);
+$("blEdForm").addEventListener("change",blEdCalc);
+$("blEdForm").addEventListener("click",e=>{const b=e.target.closest("[data-blopen]");if(b){$("blEdBox").hidden=true;blEdRow=null;openLR(b.dataset.blopen)}});
+$("blEdClose").onclick=()=>{$("blEdBox").hidden=true;blEdRow=null};
+$("blEdSave").onclick=blSaveEdit;
+$("blSetClose").onclick=blCloseSet;
+$("blSetSave").onclick=blSaveSet;
+$("blSetBox").addEventListener("input",e=>{blSetDirty=true;if(e.target.dataset.pf==="name"){const s=e.target.closest(".bl-p").querySelector("summary b");s.textContent=e.target.value||"New party"}});
+$("blSetBox").addEventListener("change",e=>{blSetDirty=true;if(e.target.dataset.pf==="format")e.target.closest(".bl-p").dataset.fmt=e.target.value});
+$("blSetBox").addEventListener("click",e=>{
+  const b=e.target.closest("[data-sact]");if(!b)return;const a=b.dataset.sact;
+  if(a==="addRate"){b.previousElementSibling.insertAdjacentHTML("beforeend",blRateHTML({}));const i=b.previousElementSibling.lastElementChild.querySelector("input");if(i)i.focus()}
+  else if(a==="addDest"){$("blDests").insertAdjacentHTML("beforeend",blDestHTML({}));$("blDests").lastElementChild.querySelector("input").focus()}
+  else if(a==="addVeh"){$("blVehs").insertAdjacentHTML("beforeend",blVehHTML({}));$("blVehs").lastElementChild.querySelector("input").focus()}
+  else if(a==="delRow")b.parentElement.remove();
+  else if(a==="addParty"){const inp=$("blNewParty"),name=inp.value.trim();
+    if(!name){blAddPartyEl({name:"",format:"standard",rates:[]});return}
+    if([...$("blPList").querySelectorAll('[data-pf="name"]')].some(x=>blKey(x.value)===blKey(name))){$("blSetErr").textContent=`${name} is already in the list.`;return}
+    const gs={};all.forEach(d=>{const x=bill(d);if(blKey(x.name)===blKey(name)){const k=blGst(x.gst);if(k.length===15)gs[k]=(gs[k]||0)+1}});
+    const gst=(Object.entries(gs).sort((p,q)=>q[1]-p[1])[0]||[""])[0];inp.value="";$("blSetErr").textContent="";
+    blAddPartyEl({name,short:blShortName(name),format:"standard",prefix:blShortName(name),gstin:gst,aliases:"",defaultRate:null,rates:[]})}
+  else if(a==="delParty"){const p=b.closest(".bl-p");if(b.dataset.armed){p.remove();blSetDirty=true}else{b.dataset.armed="1";b.textContent="Click again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Remove this party"}},3500)}}
+  blSetDirty=true;
+});
+$("blSetBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="blNewParty"){e.preventDefault();$("blSetBox").querySelector('[data-sact="addParty"]').click()}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("blEdBox").hidden){$("blEdBox").hidden=true;blEdRow=null}else if(!$("blSetBox").hidden)blCloseSet()});
 
 (function start(){
   try{const q=new URLSearchParams(location.search),bk=q.get("bk");if(bk&&/^[A-Za-z0-9-]{3,24}$/.test(bk)){bkPending=bk.toUpperCase();history.replaceState(null,"",location.pathname)}}catch(e){}
