@@ -533,8 +533,33 @@ body[data-mode="bill"] .main,body[data-mode="bill"] .tabs{display:none!important
 .bl-nos .f{width:200px}
 .bl-nos>.sub{font-size:12.5px;color:var(--muted);padding-bottom:9px;flex:1 1 220px}
 .banner.warn{background:color-mix(in srgb,var(--warn) 9%,var(--panel));border-color:color-mix(in srgb,var(--warn) 38%,var(--line))}
-.bl-t{min-width:1000px}
-.bl-t.steel{min-width:1320px}
+.bl-t{min-width:1080px}
+.bl-t.steel{min-width:1340px}
+.bl-t.steel .bl-acts{flex-direction:column;align-items:stretch;gap:4px}
+.bl-pod{font-size:12px;margin-top:3px;color:var(--muted);font-weight:600}
+.bl-pod.in{color:var(--ok)}
+.bl-pod.no,.bl-pod.part{color:var(--warn)}
+.bl-lrs .bl-pod{margin:0 0 0 4px}
+.bl-acts{display:flex;gap:6px;justify-content:flex-end}
+.bl-find{display:flex;flex-direction:column;gap:8px}
+.bl-find input{max-width:460px;width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 11px}
+.bl-findres{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-width:980px}
+.bl-findres[hidden]{display:none}
+.bl-fr-h{font-size:13px;color:var(--muted);line-height:1.45}
+.bl-fr{display:flex;flex-wrap:wrap;gap:8px}
+.bl-fg{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:var(--ink);max-width:100%}
+.bl-fg:hover,.bl-fg:focus-visible{border-color:var(--accent)}
+.bl-fg b{overflow-wrap:anywhere}
+.bl-fg span{font-size:12.5px}
+.bl-fg .sub{color:var(--muted)}
+.bl-fr-nb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+#blParties .bl-nbchip{border-style:dashed}
+.bl-rin{width:112px;border:1px solid var(--line);background:var(--field);border-radius:7px;padding:5px 8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bl-rin::placeholder{font-weight:600;color:var(--muted);opacity:1}
+.bl-rin:focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--panel)}
+.bl-rin.saving{opacity:.55}
+.bl-ratec .sub{margin-top:3px}
+.bl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--warn) 7%,var(--panel));font-size:13px;line-height:1.45}
 .bl-t td.bl-wr{min-width:120px;max-width:240px;overflow-wrap:anywhere}
 .bl-t tr.bl-flag td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .bl-t .bl-fl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -671,6 +696,7 @@ body[data-mode="bill"] .main,body[data-mode="bill"] .tabs{display:none!important
     <div class="bl-top"><div class="bl-month"><button type="button" class="btn ghost" id="blPrev" aria-label="Previous month">&lsaquo;</button><select id="blMonth" aria-label="Bill month"></select><button type="button" class="btn ghost" id="blNext" aria-label="Next month">&rsaquo;</button></div>
       <button type="button" class="btn" id="blSetBtn">Billing settings</button></div></div>
   <div class="status bl-mnote" id="blMNote"></div>
+  <div class="bl-find"><input id="blFind" type="search" placeholder="Find a party, LR, invoice or vehicle in any month" aria-label="Find a party, LR, invoice or vehicle in any month" autocomplete="off" spellcheck="false"><div class="bl-findres" id="blFindRes" role="status" hidden></div></div>
   <div class="seg" id="blParties" role="group" aria-label="Billed party"></div>
   <div class="bl-body" id="blBody"></div>
 </section>
@@ -1327,7 +1353,8 @@ async function startSession(j){
   document.body.dataset.role=me.role||"Staff";document.body.dataset.bookmgr=canBook()?"yes":"no";status();renderReqBadge();
   await refresh(true,j.lrs?j:null);
   setMode("plc");if(bkPending&&settings.bookings){setMode("book");loadBookings(true)}
-  if(j.cached)api("list").then(f=>{if(!unlocked)return;if(f.user)me=f.user;if(f.sign)SIGN=f.sign;refresh(false,f)}).catch(e=>{if(e.code!=="auth")toast("Showing the data saved on this device. "+e.message)});
+  openPendingLR(!j.cached);
+  if(j.cached)api("list").then(f=>{if(!unlocked)return;if(f.user)me=f.user;if(f.sign)SIGN=f.sign;refresh(false,f).then(()=>openPendingLR(true))}).catch(e=>{if(e.code!=="auth")toast("Showing the data saved on this device. "+e.message)});
 }
 
 function signOut(msg){
@@ -2608,7 +2635,8 @@ $("mgrSave").onclick=async()=>{
 
 /* ===================== Billing (admins): monthly annexures made from the LRs, one per Billed To party ===================== */
 // Parties, rates, per-LR changes and bill numbers live in the Sheet's "Billing Data" tab (actions billing, billSave, billSetup, billNo).
-// A trip goes in the bill of the month after its LR date unless it is moved. Only "To Be Billed" LRs are billed.
+// A trip goes in the bill of the month after its LR date unless it is moved (Move to next month, for example while the stamped LR is awaited).
+// Only "To Be Billed" LRs are billed.
 // Standard annexure (rate per trip; LRs of one vehicle on one day with the same consignor or consignee are one trip),
 // steel annexure (Naresh, Pavitra: rate per MT with minimum weight slabs, extra drops, and an unloading annexure).
 let billS=null,billErr="",billLoad=null,billAt=0,billMonth="",billParty="",blG=[],blRows=[],blEdRow=null,blSetDirty=false,blSetArmed=0,blUid=0;
@@ -2637,6 +2665,13 @@ const blShortName=s=>String(s||"").replace(/\b(private|pvt|limited|ltd|llp)\b\.?
 const blShort=g=>g.party?(g.party.short||g.party.name):g.name;
 const blCur=()=>blG.find(g=>g.pid===billParty)||null;
 const blNo=(g,k)=>((billS&&billS.billnos)||{})[billMonth+":"+g.pid+":"+k]||"";
+const blNext=()=>blShift(billMonth,1);
+const blMovedIn=d=>{const o=((billS&&billS.over)||{})[d.lrNo]||{},dm=blShift(d.date.slice(0,7),1);return o.month&&o.month!==dm?dm:""};
+function blPod(r){const n=r.lrs.length,k=r.lrs.filter(d=>d.podRcvd==="Yes").length;
+  return k===n?{c:"in",t:n>1?"Stamped LRs in":"Stamped LR in"}:k?{c:"part",t:`${k} of ${n} stamped LRs in`}:{c:"no",t:n>1?"No stamped LRs yet":"No stamped LR yet"}}
+const blPodHTML=r=>{const p=blPod(r);return `<div class="bl-pod ${p.c}">${p.t}</div>`};
+const blMovedHTML=r=>{const m=blMovedIn(r.lrs[0]);return m?`<div class="sub">Moved from ${esc(blMonthName(m))}</div>`:""};
+const blActs=i=>`<div class="bl-acts"><button type="button" class="btn ghost sm" data-ble="${i}">Edit</button><button type="button" class="btn ghost sm" data-blmv="${i}" title="Move this trip to the ${esc(blMonthName(blNext()))} bill">Move to ${MON[+blNext().slice(5)-1]}</button></div>`;
 const blLetter=()=>String((billS&&billS.setup&&billS.setup.letterhead)||"").split("\n").map(s=>s.trim()).filter(Boolean);
 
 /* --- which party an LR is billed to: GSTIN first, then the name (common short forms and Pvt Ltd / Limited ignored) --- */
@@ -2663,19 +2698,24 @@ function blCompute(month){
   const over=(billS&&billS.over)||{},G=new Map();
   all.forEach(d=>{
     if(!d.lrNo||d.deleted||!/^\d{4}-\d{2}/.test(d.date||""))return;
-    const o=over[d.lrNo]||{};if((o.month||blShift(d.date.slice(0,7),1))!==month)return;
+    const o=over[d.lrNo]||{},dm=blShift(d.date.slice(0,7),1),bm=o.month||dm;
+    if(bm!==month&&!(dm===month&&blTbb(d)))return;
     const p=blPartyOf(d),b=bill(d),pid=blPid(p,b.name);
-    let g=G.get(pid);if(!g)G.set(pid,g={pid,party:p,fmt:p&&p.format==="steel"?"steel":"standard",names:{},gsts:{},lrs:[],skipped:[],notTbb:[]});
+    let g=G.get(pid);if(!g)G.set(pid,g={pid,party:p,fmt:p&&p.format==="steel"?"steel":"standard",names:{},gsts:{},lrs:[],skipped:[],notTbb:[],movedOut:[]});
     if(b.name)g.names[b.name]=(g.names[b.name]||0)+1;
     {const x=blGst(b.gst);if(x)g.gsts[x]=(g.gsts[x]||0)+1}
+    if(bm!==month){g.movedOut.push(d);return}
     (!blTbb(d)?g.notTbb:o.skip?g.skipped:g.lrs).push(d);
   });
   const top=o=>(Object.entries(o).sort((a,b)=>b[1]-a[1])[0]||[""])[0],order=blParties().map(p=>blKey(p.name).slice(0,60));
-  return [...G.values()].filter(g=>g.lrs.length||g.skipped.length).map(g=>{
+  const out=[...G.values()].filter(g=>g.lrs.length||g.skipped.length||g.movedOut.length).map(g=>{
     g.name=g.party?g.party.name:top(g.names)||"No billed party";g.gst=(g.party&&g.party.gstin)||top(g.gsts);
     g.rows=g.fmt==="steel"?blSteelRows(g):blStdRows(g);g.sum=blSum(g);return g})
     .sort((a,b)=>{if(a.pid==="none"||b.pid==="none")return a.pid==="none"?1:-1;const ia=order.indexOf(a.pid),ib=order.indexOf(b.pid);
       if(ia>=0||ib>=0)return ia<0?1:ib<0?-1:ia-ib;return b.rows.length-a.rows.length||a.name.localeCompare(b.name)});
+  const nb=[].concat(...[...G.values()].map(g=>g.notTbb)).sort(blSort);
+  if(nb.length)out.push({pid:"_nb",nb,name:"Paid or To Pay",party:null,fmt:"",rows:[],lrs:[],skipped:[],notTbb:[],movedOut:[],sum:{trips:0,lrs:0,flags:0,grand:0,amount:0}});
+  return out;
 }
 // "ATLR00014", "ATLR00015" -> "ATLR00014/15"; numbers that do not share a start are listed with commas
 function blAbbr(list){
@@ -2781,19 +2821,26 @@ function renderBilling(){
     $("blBody").innerHTML=billErr?`<div class="card empty">${esc(billErr)}<div style="margin-top:10px"><button type="button" class="btn" data-act="blRetry">Try again</button></div></div>`:`<div class="card empty">Loading billing…</div>`;
     if(!billLoad&&!billErr)loadBilling();return;
   }
-  const fa=document.activeElement,fid=fa&&fa.id&&$("bills").contains(fa)?fa.id:"",fs=fid&&fa.selectionStart!=null?[fa.selectionStart,fa.selectionEnd]:null;
+  const fa=document.activeElement,fid=fa&&fa.id&&$("bills").contains(fa)?fa.id:"",fs=fid&&fa.selectionStart!=null?[fa.selectionStart,fa.selectionEnd]:null,fv=fid&&fa.tagName==="INPUT"?fa.value:null;
   blFillMonths();
   blG=blCompute(billMonth);
   if(!blG.some(g=>g.pid===billParty))billParty=(blG.find(g=>g.rows.length)||blG[0]||{}).pid||"";
-  const trips=blG.reduce((a,g)=>a+g.rows.length,0),amt=blG.reduce((a,g)=>a+g.sum.grand,0);
-  $("blSum").textContent=blG.length?`${blMonthName(billMonth)}: ${blG.length} part${blG.length>1?"ies":"y"}, ${trips} trip${trips===1?"":"s"}, ${blRs(amt)} without GST.`:`Monthly annexures for the parties you bill, made from your LRs.`;
+  const bg=blG.filter(g=>!g.nb),trips=bg.reduce((a,g)=>a+g.rows.length,0),amt=bg.reduce((a,g)=>a+g.sum.grand,0);
+  $("blSum").textContent=bg.length?`${blMonthName(billMonth)}: ${bg.length} part${bg.length>1?"ies":"y"}, ${trips} trip${trips===1?"":"s"}, ${blRs(amt)} without GST.`:`Monthly annexures for the parties you bill, made from your LRs.`;
   $("blMNote").textContent=`This bill has the trips dated ${blMonthName(blShift(billMonth,-1))}, plus any trips you moved to ${blMonthName(billMonth)}.`;
-  $("blParties").innerHTML=blG.map(g=>`<button type="button" data-blp="${esc(g.pid)}" aria-pressed="${g.pid===billParty}">${esc(blShort(g))}<em class="pill-n">${g.rows.length}</em>${g.sum.flags?`<i class="bl-dot" title="${g.sum.flags} need attention"></i>`:""}</button>`).join("");
+  $("blParties").innerHTML=blG.map(g=>`<button type="button" data-blp="${esc(g.pid)}" aria-pressed="${g.pid===billParty}"${g.nb?' class="bl-nbchip" title="LRs with Freight Pre-Paid or To Pay are not billed"':""}>${esc(blShort(g))}<em class="pill-n">${g.nb?g.nb.length:g.rows.length}</em>${g.sum.flags?`<i class="bl-dot" title="${g.sum.flags} need attention"></i>`:""}</button>`).join("");
   const g=blCur();blRows=g?g.rows:[];
   $("blBody").innerHTML=g?blBodyHTML(g):`<div class="card empty">No LRs to bill in ${esc(blMonthName(billMonth))}. A trip goes in the bill of the month after its LR date.</div>`;
-  if(fid&&$(fid)){const x=$(fid);x.focus();if(fs)try{x.setSelectionRange(fs[0],fs[1])}catch(e){}}
+  if(fid&&$(fid)){const x=$(fid);if(fv!==null&&x.tagName==="INPUT"&&x.value!==fv)x.value=fv;x.focus();if(fs)try{x.setSelectionRange(fs[0],fs[1])}catch(e){}}
+}
+function blNbHTML(g){
+  return `<div class="card bl-head"><div class="bl-who"><div class="bl-name">Paid or To Pay LRs</div><div class="sub">Freight on these LRs is Pre-Paid or To Pay, so they are not in any party's bill. To bill one, open it in LR Desk and set Freight to To Be Billed.</div></div></div>
+  <div class="card tablecard"><div class="tablewrap"><table class="dt bl-t nb"><thead><tr><th>LR No.</th><th>Date</th><th>Vehicle</th><th>Billed To</th><th>Freight</th><th>Consigner</th><th>Consignee</th><th></th></tr></thead><tbody>${g.nb.map(d=>
+    `<tr><td class="nw"><b>${esc(blLrNo(d))}</b></td><td class="nw">${esc(fd(d.date))}</td><td class="nw">${esc(d.veh||"")}</td><td class="bl-wr">${esc(bill(d).name||"")}</td><td class="nw"><span class="chip sm transit">${esc(d.freight)}</span></td>
+     <td class="bl-wr">${esc(d.cnorName||"")}</td><td class="bl-wr">${esc(d.cneeName||"")}</td><td class="nw"><button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}">Open LR</button></td></tr>`).join("")}</tbody></table></div></div>`;
 }
 function blBodyHTML(g){
+  if(g.nb)return blNbHTML(g);
   const s=g.sum,st=g.fmt==="steel",P=g.party,mn=blMonthName(billMonth);
   const nos=st?[["freight","Freight bill no."],["unloading","Unloading bill no."]]:[["annexure","Bill number"]];
   const rateTxt=!st&&P?(P.defaultRate!==null&&P.defaultRate!==undefined?rs(P.defaultRate)+" a trip":"")+((P.rates||[]).length?`${P.defaultRate!=null?", ":""}${P.rates.length} route rate${P.rates.length>1?"s":""}`:""):"";
@@ -2809,33 +2856,59 @@ function blBodyHTML(g){
   const k=(l,v,sub)=>`<div class="kpi"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
   h+=`<div class="kpis">${st?k("Trips",s.trips,"")+k("Net weight",blMT(s.net)+" MT","")+k("Freight + extra",blRs(s.freight+s.extra),"")+k("Unloading",blRs(s.unload),"")+k("Total without GST",blRs(s.grand),"Bill for "+mn)
     :k("Trips",s.trips,s.lrs!==s.trips?`from ${s.lrs} LRs`:"")+k("Vehicles",s.veh.size,"")+k("Total without GST",blRs(s.amount),"Bill for "+mn)}</div>`;
-  h+=`<div class="card tablecard"><div class="tablewrap">${g.rows.length?(st?blSteelTable(g):blStdTable(g)):`<div class="empty">No trips left in this bill.</div>`}</div></div>`;
-  const out=g.skipped.map(d=>[d,1]).concat(g.notTbb.map(d=>[d,0])).sort((a,b)=>blSort(a[0],b[0]));
-  if(out.length)h+=`<details class="card bl-out"${g.rows.length?"":" open"}><summary>Not in this bill <em class="pill-n">${out.length}</em></summary><div class="bl-outl">${out.map(([d,sk])=>
+  const noPod=g.rows.filter(r=>blPod(r).c!=="in").length;
+  h+=`<div class="card tablecard">${noPod&&billMonth<=today().slice(0,7)?`<div class="bl-bar"><span>${noPod===1?"1 trip has":noPod+" trips have"} no stamped LR marked as received in LR Desk yet.</span><button type="button" class="btn sm" data-act="blMvPod">Move ${noPod===1?"it":noPod===g.rows.length?"all "+noPod:"these "+noPod} to ${esc(blMonthName(blNext()))}</button></div>`:""}
+    <div class="tablewrap">${g.rows.length?(st?blSteelTable(g):blStdTable(g)):`<div class="empty">No trips left in this bill.</div>`}</div></div>`;
+  const ovr=(billS&&billS.over)||{};
+  const out=g.movedOut.map(d=>[d,2]).concat(g.skipped.map(d=>[d,1]),g.notTbb.map(d=>[d,0])).sort((a,b)=>blSort(a[0],b[0]));
+  if(out.length)h+=`<details class="card bl-out"${g.rows.length&&!g.movedOut.length?"":" open"}><summary>Not in this bill <em class="pill-n">${out.length}</em></summary><div class="bl-outl">${out.map(([d,k])=>
     `<div class="bl-or"><b>${esc(blLrNo(d))}</b><span>${esc(fd(d.date))}</span><span>${esc(d.veh||"")}</span><span class="sub">${esc([d.cnorName,d.cneeName].filter(Boolean).join(" to "))}</span>
-     <span class="sub">${sk?"Left out of the bill":`Freight is ${esc(d.freight)}, so it is not billed`}</span>${sk?`<button type="button" class="btn ghost sm" data-blput="${esc(d.lrNo)}">Put back</button>`:`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}">Open LR</button>`}</div>`).join("")}</div></details>`;
+     <span class="sub">${k===2?`Moved to the ${esc(blMonthName((ovr[d.lrNo]||{}).month))} bill`:k===1?"Left out of the bill":`Freight is ${esc(d.freight)}, so it is not billed`}</span>${k?`<button type="button" class="btn ghost sm" data-blput="${esc(d.lrNo)}" data-k="${k===2?"month":"skip"}">${k===2?"Bring back":"Put back"}</button>`:`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}">Open LR</button>`}</div>`).join("")}</div></details>`;
   return h;
 }
 const blFlags=r=>r.flags.length?`<span class="bl-fl">${r.flags.map(f=>`<span class="chip sm transit">${esc(f)}</span>`).join("")}</span>`:"";
 function blStdTable(g){
   const src=r=>r.src==="trip"?"Set for this trip":r.src==="route"?r.srcTxt:r.src==="party"?"Party rate":"No rate";
   return `<table class="dt bl-t"><thead><tr><th>Sr.</th><th>Date</th><th>Vehicle</th><th>LR No.</th><th>Invoice No.</th><th>Consigner</th><th>Consignee</th><th class="r">Rate (Rs.)</th><th></th></tr></thead><tbody>${g.rows.map((r,i)=>
-    `<tr class="${r.flags.length?"bl-flag":""}"><td>${i+1}</td><td class="nw">${esc(fd(r.date))}</td><td class="nw">${esc(r.vehTxt)}</td>
-     <td class="nw"><b>${esc(r.lrNo)}</b>${r.lrs.length>1?`<div class="sub">${r.lrs.length} LRs, one trip</div>`:""}${blFlags(r)}</td><td class="bl-wr">${esc(r.inv)}</td>
+    `<tr class="${r.flags.length?"bl-flag":""}"><td>${i+1}</td><td class="nw">${esc(fd(r.date))}${blMovedHTML(r)}</td><td class="nw">${esc(r.vehTxt)}</td>
+     <td class="nw"><b>${esc(r.lrNo)}</b>${r.lrs.length>1?`<div class="sub">${r.lrs.length} LRs, one trip</div>`:""}${blPodHTML(r)}${blFlags(r)}</td><td class="bl-wr">${esc(r.inv)}</td>
      <td class="bl-wr">${esc(r.cnor)}</td><td class="bl-wr">${esc(r.cnee)}</td>
-     <td class="r nw">${r.amount>0?`<b>${blF2(r.rate)}</b>`:"<b>-</b>"}<div class="sub">${esc(src(r))}</div></td>
-     <td class="nw"><button type="button" class="btn ghost sm" data-ble="${i}">Edit</button></td></tr>`).join("")}</tbody>
+     <td class="r nw bl-ratec"><input class="bl-rin" id="blR_${i}" data-blr="${i}" inputmode="decimal" autocomplete="off" value="${r.src==="trip"?esc(r.rate):""}" placeholder="${r.src!=="trip"&&r.amount>0?blF2(r.rate):"Type rate"}" aria-label="Rate for ${esc(r.lrNo)} (Rs.)"><div class="sub">${esc(src(r))}</div></td>
+     <td class="nw">${blActs(i)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="7">Total without GST</td><td class="r nw">${blF2(g.sum.amount)}</td><td></td></tr></tfoot></table>`;
 }
 function blSteelTable(g){
   const s=g.sum,dsub=r=>r.destSrc==="address"?"From the consignee address":r.destSrc==="set"?"Set for this trip":"";
   return `<table class="dt bl-t steel"><thead><tr><th>LR No.</th><th>Date</th><th>Vehicle</th><th>Inv.</th><th>Destination</th><th>Consignee</th><th>Extra</th><th class="r">Net MT</th><th class="r">Min. MT</th><th class="r">Rate</th><th class="r">Freight (A)</th><th class="r">Extra (B)</th><th class="r">Total (A+B)</th><th class="r">Unloading</th><th></th></tr></thead><tbody>${g.rows.map((r,i)=>
-    `<tr class="${r.flags.length?"bl-flag":""}"><td class="nw"><b>${esc(r.lrNo)}</b>${blFlags(r)}</td><td class="nw">${esc(blDshort(r.date))}</td><td class="nw">${esc(r.vehTxt)}</td><td class="nw">${esc(r.inv)}</td>
+    `<tr class="${r.flags.length?"bl-flag":""}"><td class="nw"><b>${esc(r.lrNo)}</b>${blPodHTML(r)}${blFlags(r)}</td><td class="nw">${esc(blDshort(r.date))}${blMovedHTML(r)}</td><td class="nw">${esc(r.vehTxt)}</td><td class="nw">${esc(r.inv)}</td>
      <td class="nw">${r.dest?esc(r.dest):"<b>-</b>"}${dsub(r)?`<div class="sub">${dsub(r)}</div>`:""}</td><td class="bl-wr">${esc(r.cnee)}</td><td class="nw">${esc(r.extraName)}${r.drops>1?` <span class="sub">x${r.drops}</span>`:""}</td>
      <td class="r nw">${blMT(r.net)}</td><td class="r nw">${blMT(r.billed)}<div class="sub">${r.own?"Own vehicle":r.slab==="A"?"Actuals":"Min. "+esc(r.slab)+" MT"}</div></td><td class="r nw">${blF2(r.rate)}</td>
      <td class="r nw">${blF2(r.freight)}</td><td class="r nw">${r.extra?blF2(r.extra):""}</td><td class="r nw"><b>${blF2(r.total)}</b></td><td class="r nw">${blF2(r.unload)}</td>
-     <td class="nw"><button type="button" class="btn ghost sm" data-ble="${i}">Edit</button></td></tr>`).join("")}</tbody>
+     <td class="nw">${blActs(i)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="7">Total without GST</td><td class="r nw">${blMT(s.net)}</td><td></td><td></td><td class="r nw">${blF2(s.freight)}</td><td class="r nw">${blF2(s.extra)}</td><td class="r nw">${blF2(s.freight+s.extra)}</td><td class="r nw">${blF2(s.unload)}</td><td></td></tr></tfoot></table>`;
+}
+
+/* --- find a party, LR, invoice or vehicle in any month: shows which bill it is in, or why it is not billed --- */
+function blFindAll(q){
+  const k=blPlace(q),over=(billS&&billS.over)||{},G=new Map(),nb=[];let n=0;
+  all.forEach(d=>{
+    if(!d.lrNo||d.deleted||!/^\d{4}-\d{2}/.test(d.date||""))return;
+    const b=bill(d);if(![d.lrNo,d.clientLrNo,d.veh,b.name,d.cnorName,d.cneeName,d.inv].some(x=>x&&blPlace(x).includes(k)))return;
+    n++;if(!blTbb(d)){nb.push(d);return}
+    const o=over[d.lrNo]||{},m=o.month||blShift(d.date.slice(0,7),1),p=blPartyOf(d),pid=blPid(p,b.name),key=m+"|"+pid;
+    let g=G.get(key);if(!g)G.set(key,g={m,pid,name:p?(p.short||p.name):(b.name||"No billed party"),n:0,skip:0});g.n++;if(o.skip)g.skip++;
+  });
+  return{n,groups:[...G.values()].sort((a,b)=>b.m.localeCompare(a.m)||a.name.localeCompare(b.name)),nb:nb.sort(blSort).reverse()};
+}
+function blShowFind(){
+  const box=$("blFindRes"),q=$("blFind").value.trim();
+  if(!billS||blPlace(q).length<2){box.hidden=true;box.innerHTML="";return}
+  const F=blFindAll(q);
+  box.innerHTML=!F.n?`<div class="bl-fr-h">No LRs match "${esc(q)}". Check the name as written on the LR. LRs that are not saved yet do not show here.</div>`
+    :`<div class="bl-fr-h">${F.n===1?"1 LR matches":F.n+" LRs match"} "${esc(q)}".${F.groups.length?" Pick a bill to open it:":""}</div>
+    ${F.groups.length?`<div class="bl-fr">${F.groups.slice(0,24).map(g=>`<button type="button" class="bl-fg" data-blgo="${esc(g.m+"|"+g.pid)}"><b>${esc(g.name)}</b><span>${esc(blMonthName(g.m))} bill</span><span class="sub">${g.n} LR${g.n>1?"s":""}${g.skip?`, ${g.skip} left out`:""}</span></button>`).join("")}</div>`:""}
+    ${F.nb.length?`<div class="bl-fr-nb"><span>Not billed, Freight is Pre-Paid or To Pay:</span>${F.nb.slice(0,12).map(d=>`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}" title="Open the LR">${esc(blLrNo(d))} (${esc(d.freight)})</button>`).join("")}${F.nb.length>12?`<span class="sub">and ${F.nb.length-12} more</span>`:""}</div>`:""}`;
+  box.hidden=false;
 }
 
 /* --- one trip: rate, bill month, leave out, separate trips; for steel also destination, weight, minimum and extra drops --- */
@@ -2849,7 +2922,7 @@ function blOpenEdit(i){
   const over=billS.over||{},o0=over[r.lrs[0].lrNo]||{},st=g.fmt==="steel",d0=r.lrs[0];
   $("blEdTitle").textContent="Trip "+r.lrNo;
   $("blEdSub").textContent=[fd(r.date),r.vehTxt,[d0.lp,d0.dest].filter(Boolean).join(" to ")].filter(Boolean).join(" · ");
-  const lrBtns=`<div class="bl-lrs">${r.lrs.length>1?"LRs in this trip:":"LR:"} ${r.lrs.map(d=>`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}" title="Open the LR">${esc(d.lrNo)}</button>`).join("")}</div>`;
+  const lrBtns=`<div class="bl-lrs">${r.lrs.length>1?"LRs in this trip:":"LR:"} ${r.lrs.map(d=>`<button type="button" class="btn ghost sm" data-blopen="${esc(d.lrNo)}" title="Open the LR">${esc(d.lrNo)}</button>`).join("")}${blPodHTML(r).replace("<div ","<span ").replace("</div>","</span>")}</div>`;
   const skip=`<label class="cu-chk"><input type="checkbox" id="blE_skip"> Leave this trip out of the bill</label>`;
   let h=lrBtns;
   if(!st){
@@ -2935,10 +3008,33 @@ function blSetupWithRate(g,d,rate){
   if(ex)ex.rate=rate;else p.rates.push({from:d.lp,to:d.dest,rate,both:false});
   return setup;
 }
+// The rate typed in the table is this trip's rate; an empty box goes back to the route or party rate
+async function blSaveRate(i,inp){
+  const r=blRows[i];if(!r)return;const v=inp.value.trim().replace(/^rs\.?\s*/i,""),rate=v===""?null:num(v);
+  if(v!==""&&(rate===null||rate<0)){toast("Enter the rate as a number, like 9500.");inp.value=r.src==="trip"?r.rate:"";return}
+  const over=billS.over||{},lrs={};
+  r.lrs.forEach((d,k)=>{const was=over[d.lrNo]||{},o=Object.assign({},was);if(k===0&&rate!==null)o.rate=rate;else delete o.rate;if(JSON.stringify(o)!==JSON.stringify(was))lrs[d.lrNo]=Object.keys(o).length?o:null});
+  if(!Object.keys(lrs).length)return;
+  inp.classList.add("saving");
+  try{billS=await api("billSave",{lrs},60000);billAt=Date.now();renderBilling()}
+  catch(e){toast("Could not save the rate: "+e.message);inp.classList.remove("saving")}
+}
 async function blPutBack(no,btn){
-  const o=Object.assign({},(billS.over||{})[no]||{});delete o.skip;btn.disabled=true;
-  try{billS=await api("billSave",{lrs:{[no]:Object.keys(o).length?o:null}},60000);renderBilling();toast(`${no} is back in the bill.`)}
+  const o=Object.assign({},(billS.over||{})[no]||{});if(btn.dataset.k==="month")delete o.month;else delete o.skip;btn.disabled=true;
+  try{billS=await api("billSave",{lrs:{[no]:Object.keys(o).length?o:null}},60000);renderBilling();toast(`${no} is back in the ${blMonthName(billMonth)} bill.`)}
   catch(e){toast(e.message);btn.disabled=false}
+}
+// Move trips to another month's bill (all LRs of each trip). Saved in parts of 250 LRs.
+async function blMove(rows,month,btn){
+  const over=billS.over||{},lrs={};
+  rows.forEach(r=>r.lrs.forEach(d=>{const o=Object.assign({},over[d.lrNo]||{});if(month===blShift(d.date.slice(0,7),1))delete o.month;else o.month=month;lrs[d.lrNo]=Object.keys(o).length?o:null}));
+  const keys=Object.keys(lrs);if(!keys.length)return;
+  const lbl=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Moving…"}
+  try{
+    for(let i=0;i<keys.length;i+=250){const part={};keys.slice(i,i+250).forEach(k=>part[k]=lrs[k]);billS=await api("billSave",{lrs:part},60000)}
+    billAt=Date.now();renderBilling();
+    toast(rows.length===1?`${rows[0].lrNo} moved to the ${blMonthName(month)} bill. Bring it back from Not in this bill.`:`${rows.length} trips moved to the ${blMonthName(month)} bill. Bring them back from Not in this bill.`);
+  }catch(e){toast(e.message);if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=lbl}}
 }
 async function blSaveNo(key,v){
   const [month,party,kind]=key.split(":");
@@ -2969,7 +3065,7 @@ const blDestHTML=d=>`<div class="bl-row2"><input data-df="name" maxlength="60" p
 const blVehHTML=v=>`<div class="bl-row2"><input data-vf="no" maxlength="15" placeholder="Vehicle no." aria-label="Vehicle no." value="${esc(v.no||"")}"><input data-vf="slabs" placeholder="1, 3, 7" aria-label="Minimum weight slabs (MT)" value="${esc((v.slabs||[]).join(", "))}"><button type="button" class="btn ghost sm" data-sact="delRow">Remove</button></div>`;
 function blOpenSet(add){
   if(!billS)return;const S=billS.setup||{},st=S.steel||{};
-  const names=[...new Set(all.map(d=>bill(d).name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const names=[...new Set([].concat(...all.map(d=>[bill(d).name,d.cnorName,d.cneeName])).map(x=>String(x||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   $("blSetForm").innerHTML=`<div class="vsec">Parties you bill <small>(an LR belongs to a party by its Billed To GSTIN or name)</small></div>
     <div id="blPList">${(S.parties||[]).map(p=>blPartyHTML(p,false)).join("")}</div>
     <div class="cu-add"><input id="blNewParty" list="blPartyNames" placeholder="Billed party name from your LRs" aria-label="Party to add"><button type="button" class="btn sm" data-sact="addParty">+ Add party</button></div>
@@ -3259,7 +3355,7 @@ function blPdfSteel(sets,classic){
 }
 
 /* --- events --- */
-$("vBill").onclick=()=>{setMode("bill");if(!billS||Date.now()-billAt>120000)loadBilling()};
+if($("vBill"))$("vBill").onclick=()=>{setMode("bill");if(!billS||Date.now()-billAt>120000)loadBilling()};
 $("blMonth").addEventListener("change",()=>{billMonth=$("blMonth").value;renderBilling()});
 $("blPrev").onclick=()=>{billMonth=blShift(billMonth,-1);renderBilling()};
 $("blNext").onclick=()=>{billMonth=blShift(billMonth,1);renderBilling()};
@@ -3267,14 +3363,22 @@ $("blSetBtn").onclick=()=>{if(billS)blOpenSet();else toast("Billing is still loa
 $("bills").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t||t.disabled)return;
   if(t.dataset.blp!==undefined){billParty=t.dataset.blp;renderBilling();return}
+  if(t.dataset.blgo){const [m,pid]=t.dataset.blgo.split("|");billMonth=m;billParty=pid;$("blFindRes").hidden=true;renderBilling();try{$("blParties").scrollIntoView({block:"nearest"})}catch(e){}return}
   if(t.dataset.ble!==undefined)return blOpenEdit(+t.dataset.ble);
+  if(t.dataset.blmv!==undefined){const r=blRows[+t.dataset.blmv];if(r)blMove([r],blNext(),t);return}
   if(t.dataset.blput)return blPutBack(t.dataset.blput,t);
   if(t.dataset.blopen)return openLR(t.dataset.blopen);
   const a=t.dataset.act;
   if(a==="blXlsx"||a==="blPdf"||a==="blPdfC")blDownload(a,t);
   else if(a==="blSetup"){const g=blCur();if(g)blOpenSet({name:g.name,gst:g.gst})}
   else if(a==="blRetry"){billErr="";loadBilling(true);renderBilling()}
+  else if(a==="blMvPod"){const rows=blRows.filter(r=>blPod(r).c!=="in");if(rows.length)blMove(rows,blNext(),t)}
 });
+$("bills").addEventListener("change",e=>{const t=e.target;if(t.dataset.blr!==undefined)blSaveRate(+t.dataset.blr,t)});
+// Enter saves the rate and goes to the next trip's rate box, so a month of rates can be typed in one go
+$("bills").addEventListener("keydown",e=>{const t=e.target;if(t.dataset.blr===undefined||e.key!=="Enter")return;e.preventDefault();const n=$("blR_"+(+t.dataset.blr+1));if(n){n.focus();try{n.select()}catch(_){}}else t.blur()});
+{let ft=0;$("blFind").addEventListener("input",()=>{clearTimeout(ft);ft=setTimeout(blShowFind,250)});
+ $("blFind").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";blShowFind()}else if(e.key==="Enter"){e.preventDefault();clearTimeout(ft);blShowFind()}})}
 $("bills").addEventListener("input",e=>{
   const t=e.target;if(!t.dataset.blno||!billS)return;const g=blCur();if(!g)return;
   const key=billMonth+":"+g.pid+":"+t.dataset.blno,v=t.value.trim();(billS.billnos=billS.billnos||{})[key]=v;
@@ -3306,9 +3410,16 @@ $("blSetBox").addEventListener("click",e=>{
 });
 $("blSetBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="blNewParty"){e.preventDefault();$("blSetBox").querySelector('[data-sact="addParty"]').click()}});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("blEdBox").hidden){$("blEdBox").hidden=true;blEdRow=null}else if(!$("blSetBox").hidden)blCloseSet()});
+// Deep link ?lr=ATLR00057 (the billing site opens LRs this way)
+let lrPending=null;
+function openPendingLR(final){
+  if(!lrPending||!unlocked)return;const no=lrPending;
+  if(all.some(x=>x.lrNo===no)){lrPending=null;if(dirty){toast(`Save or discard the LR you were working on, then open ${no} from Saved LRs.`);return}openLR(no);return}
+  if(final){lrPending=null;toast(`${no} is not in your LRs.`)}
+}
 
 (function start(){
-  try{const q=new URLSearchParams(location.search),bk=q.get("bk");if(bk&&/^[A-Za-z0-9-]{3,24}$/.test(bk)){bkPending=bk.toUpperCase();history.replaceState(null,"",location.pathname)}}catch(e){}
+  try{const q=new URLSearchParams(location.search),bk=q.get("bk"),ln=q.get("lr");if(bk&&/^[A-Za-z0-9-]{3,24}$/.test(bk)){bkPending=bk.toUpperCase();history.replaceState(null,"",location.pathname)}if(ln&&/^[A-Za-z0-9\/-]{3,30}$/.test(ln)){lrPending=ln.toUpperCase();history.replaceState(null,"",location.pathname)}}catch(e){}
   let draft=null;try{draft=JSON.parse(localStorage.getItem("lrDraft")||"null")}catch(e){}
   if(draft&&typeof draft==="object"){cur=Object.assign(blankLR(),draft);dirty=true}
   document.body.dataset.mode="plc";buildForm();schedule();status();
