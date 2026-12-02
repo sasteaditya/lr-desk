@@ -576,6 +576,8 @@ body[data-mode="bill"] .main,body[data-mode="bill"] .tabs{display:none!important
 #blZBox .modal-in{width:min(560px,100%)}
 .modal-in .grid.bl-zg{grid-template-columns:minmax(0,1fr) 180px}
 .bl-zfull{grid-column:1/-1}
+.bl-zfree{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:inherit}
+@media(max-width:560px){.bl-zfree{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.modal-in .grid.bl-zg{grid-template-columns:minmax(0,1fr)}}
 .bl-zamt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:14px 0 10px;padding:10px 12px;border-radius:10px;background:var(--field);font-size:13px}
 .bl-zamt b{font-family:var(--display);font-size:17px}
@@ -3474,9 +3476,11 @@ function blPdfSteel(sets,classic,only){   // only: "freight" or "unloading" for 
   return doc;
 }
 
-/* --- invoices in Zoho Books: a draft invoice for the bill (one line, the bill total without GST; Zoho adds GST from the item),
+/* --- invoices in Zoho Books: a draft invoice for the bill (one line, the bill total without GST; GST from the Zoho item,
+   or for a typed line when there is no item, the GST picked here),
    then the modern annexure PDF of that party is attached. Steel parties get a freight invoice and an unloading invoice. --- */
 const blCanZoho=()=>!!(billS&&billS.v>=3);   // Sheet code v50 or later
+const blZTyped=()=>!!(billS&&billS.v>=4);    // v51: a typed line when there is no item
 let blZ=null,blZL=null,blZBusy=false;   // the invoice window; customers and items from Zoho Books (kept until Refresh lists); saving
 const BL_ZK={annexure:"Invoice",freight:"Freight invoice",unloading:"Unloading invoice"};
 const blZKinds=g=>g.fmt==="steel"?["freight","unloading"]:["annexure"];
@@ -3486,7 +3490,7 @@ const blZUrl=rec=>billS&&billS.zoho&&rec?billS.zoho.url+encodeURIComponent(rec.i
 const blZG=()=>blZ&&billMonth===blZ.month?blG.find(x=>x.pid===blZ.pid)||null:null;
 function blZohoHTML(g){
   if(!g.rows.length||!billS)return "";
-  if(!blCanZoho())return `<div class="bl-zoho"><span class="sub">To create invoices in Zoho Books from here, paste the new Google Sheet code (v50) in Apps Script and deploy it.</span></div>`;
+  if(!blCanZoho())return `<div class="bl-zoho"><span class="sub">To create invoices in Zoho Books from here, paste the new Google Sheet code (v51) in Apps Script and deploy it.</span></div>`;
   if(!billS.zoho)return `<div class="bl-zoho"><span class="sub">Zoho Books is not connected to LR Desk, so invoices can't be created from here.</span></div>`;
   return `<div class="bl-zoho">${blZKinds(g).map(k=>{
     const rec=blZRec(g,k),amt=blZAmt(g,k),lbl=BL_ZK[k];
@@ -3509,10 +3513,20 @@ function blZPickCust(g){
 }
 function blZPickItem(k){
   const L=(blZL&&blZL.items)||[],saved=((billS.zmap||{}).item||{})[k==="unloading"?"unloading":"freight"];
-  if(saved&&L.some(i=>i.id===saved.id))return{id:saved.id,how:"Used before."};
+  if(saved&&saved.id&&L.some(i=>i.id===saved.id))return{id:saved.id,how:"Used before."};
+  if(saved&&!saved.id&&saved.name)return{id:"",line:saved.name,how:"Typed line, as last time. You can pick an item instead."};
   const re=k==="unloading"?/unload|labou?r|hamali|loading/i:/freight|transport|lorry|truck|carriage|gta/i,i=L.find(x=>re.test(x.n));
-  return i?{id:i.id,how:"Matched by name. Check it is the right item."}:{id:"",how:""};
+  return i?{id:i.id,how:"Matched by name. Check it is the right item."}:{id:"",how:L.length?"No item matched, so the line is typed here. You can pick an item instead.":"There are no sales items in Zoho Books, so the line is typed here."};
 }
+// GST for a typed line: 18%, the CGST + SGST group for a customer in your state, IGST for another state
+function blZPickTax(cid){
+  const T=(blZL&&blZL.taxes)||[],c=((blZL&&blZL.customers)||[]).find(x=>x.id===cid),st=String((c&&c.g)||"").slice(0,2),org=(blZL&&blZL.org)||"27";
+  const intra=!/^\d{2}$/.test(st)||st===org,p18=T.filter(t=>Number(t.p)===18);
+  const t=intra?p18.find(t=>t.t==="tax_group")||p18.find(t=>/^gst/i.test(t.n)&&!/igst/i.test(t.n)):p18.find(t=>t.s==="igst")||p18.find(t=>/igst/i.test(t.n));
+  return{id:t?t.id:"",intra};
+}
+const blZTaxHow=pt=>!((blZL&&blZL.taxes)||[]).length?"Zoho Books sent no GST rates. Pick an item instead, or check Settings > Taxes in Zoho Books."
+  :pt.id?(pt.intra?"CGST + SGST: the customer is in your state.":"IGST: the customer is in another state."):"Pick the GST for this line.";
 function blZDesc(g,k){
   const ds=g.rows.map(r=>r.date).sort(),d1=fd(ds[0]),d2=fd(ds[ds.length-1]),n=g.rows.length,tr=`${n} trip${n>1?"s":""}`,span=d1===d2?`on ${d1}`:`from ${d1} to ${d2}`;
   if(k==="unloading")return `Unloading charges for ${blMT(g.sum.net)} MT (${tr} ${span}) as per the annexure attached`;
@@ -3546,16 +3560,21 @@ function blZForm(){
   const opts=(arr,sel,ph,lab)=>`<option value="">${ph}</option>`+arr.map(x=>`<option value="${esc(x.id)}"${x.id===sel?" selected":""}>${esc(lab(x))}</option>`).join("");
   const cus=[...(blZL.customers||[])].sort((a,b)=>a.n.localeCompare(b.n));
   const sv=((billS.zmap||{}).item||{})[k==="unloading"?"unloading":"freight"],it=(blZL.items||[]).find(x=>x.id===pi.id),sac=(sv&&sv.sac)||(it&&it.s)||"";
+  const items=blZL.items||[],pt=blZPickTax(pc.id),line=pi.line||(k==="unloading"?"Unloading Charges":"Freight Charges");
   $("blZForm").innerHTML=`<div class="grid bl-g2">
       <div class="f bl-zfull"><label for="blZ_cust">Customer in Zoho Books</label><select id="blZ_cust">${opts(cus,pc.id,"Pick the customer",x=>x.n+(x.g?" ("+x.g+")":""))}</select>
         <div class="sub bl-note">${esc(pc.how||`No customer in Zoho Books matched M/s ${g.name}. Pick it, or add the customer in Zoho Books and choose Refresh lists.`)}</div></div>
-      <div class="f bl-zfull"><label for="blZ_item">Item</label><select id="blZ_item">${opts(blZL.items||[],pi.id,"Pick the item",x=>x.n+(x.s?" (SAC "+x.s+")":""))}</select>
-        <div class="sub bl-note">${esc(pi.how||"Pick the item for "+(k==="unloading"?"unloading":"freight")+". Zoho adds its GST to the invoice.")}</div></div>
+      ${items.length?`<div class="f bl-zfull"><label for="blZ_item">Item in Zoho Books</label><select id="blZ_item">${opts(items,pi.id,"No item: type the line",x=>x.n+(x.s?" (SAC "+x.s+")":""))}</select>
+        <div class="sub bl-note" id="blZ_itemHow">${esc(pi.how)}</div></div>`:`<div class="f bl-zfull"><div class="sub bl-note">${esc(pi.how)}</div></div>`}
+      <div class="bl-zfree" id="blZ_free"${pi.id?" hidden":""}>
+        <div class="f"><label for="blZ_line">Line name</label><input id="blZ_line" maxlength="100" autocomplete="off" value="${esc(line)}"></div>
+        <div class="f"><label for="blZ_tax">GST</label><select id="blZ_tax">${opts(blZL.taxes||[],pt.id,"Pick the GST",x=>x.n+" ("+x.p+"%)")}</select>
+          <div class="sub bl-note" id="blZ_taxHow">${esc(blZTaxHow(pt))}</div></div></div>
       <div class="f"><label for="blZ_sac">HSN/SAC code</label><input id="blZ_sac" inputmode="numeric" maxlength="8" autocomplete="off" value="${esc(sac)}" placeholder="Needed by Zoho Books">
         <div class="sub bl-note" id="blZ_sacHow">${sv&&sv.sac?"Used last time.":it&&it.s?"From the item in Zoho Books.":"Zoho Books needs it on the invoice."}</div></div>
       <div class="f"><label for="blZ_date">Invoice date</label><input type="date" id="blZ_date" value="${today()}"></div>
       <div class="f bl-zfull"><label for="blZ_desc">Description on the invoice</label><textarea id="blZ_desc" rows="2" maxlength="2000">${esc(blZDesc(g,k))}</textarea></div></div>
-    <div class="bl-zamt"><span>Amount</span><b>${blRs(amt)}</b><span class="sub">without GST. Zoho Books adds GST from the item.</span></div>
+    <div class="bl-zamt"><span>Amount</span><b>${blRs(amt)}</b><span class="sub">without GST. Zoho Books adds the GST.</span></div>
     ${g.sum.flags?`<div class="bl-note warn">${g.sum.flags===1?"1 trip needs":g.sum.flags+" trips need"} attention in this bill. Check ${g.sum.flags===1?"it":"them"} before you create the invoice.</div>`:""}
     <label class="cu-chk bl-zatt"><input type="checkbox" id="blZ_att" checked> Attach the annexure PDF. It goes with the invoice when you email it from Zoho.</label>
     <div class="sub bl-note">The invoice is made as a draft in Zoho Books for you to check and send. Its number becomes this bill's number, and the bill's ${g.rows.length===1?"trip is":"trips are"} marked billed. <button type="button" class="linkbtn" id="blZRefresh">Refresh lists</button></div>`;
@@ -3564,9 +3583,11 @@ function blZForm(){
 async function blZSave(){
   const g=blZG();if(!g)return;
   const k=blZ.k,b=$("blZSave"),err=m=>{$("blZErr").textContent=m},v=id=>{const x=$(id);return x?x.value.trim():""};
-  const cid=v("blZ_cust"),iid=v("blZ_item"),sac=v("blZ_sac").replace(/\s/g,""),date=v("blZ_date"),desc=v("blZ_desc"),att=!!($("blZ_att")&&$("blZ_att").checked),amt=blZAmt(g,k);
+  const cid=v("blZ_cust"),iid=v("blZ_item"),line=v("blZ_line"),tax=v("blZ_tax"),sac=v("blZ_sac").replace(/\s/g,""),date=v("blZ_date"),desc=v("blZ_desc"),att=!!($("blZ_att")&&$("blZ_att").checked),amt=blZAmt(g,k);
   if(!cid)return err("Pick the customer in Zoho Books.");
-  if(!iid)return err("Pick the item for the invoice.");
+  if(!iid&&!blZTyped())return err("To create an invoice without an item, paste the new Google Sheet code (v51) in Apps Script and deploy it.");
+  if(!iid&&!line){err("Type the line name, or pick an item.");const x=$("blZ_line");if(x)x.focus();return}
+  if(!iid&&!tax)return err(((blZL&&blZL.taxes)||[]).length?"Pick the GST for the line.":"Zoho Books sent no GST rates. Pick an item instead, or check Settings > Taxes in Zoho Books.");
   if(!/^\d{4,8}$/.test(sac)){err("Enter the HSN/SAC code (4 to 8 digits). Zoho Books needs it on the invoice.");const x=$("blZ_sac");if(x)x.focus();return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err("Enter the invoice date.");
   if(!(amt>0))return err("The bill has no amount to invoice.");
@@ -3575,7 +3596,7 @@ async function blZSave(){
   b.disabled=true;b.textContent="Creating the invoice…";err("");blZBusy=true;$("blZClose").disabled=true;
   const done=()=>{blZBusy=false;$("blZClose").disabled=false;b.disabled=false;b.textContent="Create draft invoice"};
   let j;
-  try{j=await api("billInvoice",{month:billMonth,party:g.pid,kind:k,customer:{id:cid,name:cust?cust.n:""},item:{id:iid,name:item?item.n:""},sac,date,desc,amount:amt,trips:g.rows.length,lrs},90000)}
+  try{j=await api("billInvoice",{month:billMonth,party:g.pid,kind:k,customer:{id:cid,name:cust?cust.n:""},item:iid?{id:iid,name:item?item.n:""}:null,line:iid?"":line,tax:iid?"":tax,sac,date,desc,amount:amt,trips:g.rows.length,lrs},90000)}
   catch(e){
     done();
     if(e.code==="zscope"){$("blZForm").innerHTML=blZErrHTML(e);return}
@@ -3656,8 +3677,11 @@ $("blEdClose").onclick=()=>{$("blEdBox").hidden=true;blEdRow=null};
 $("blZClose").onclick=()=>{if(blZBusy)return;$("blZBox").hidden=true;blZ=null};
 $("blZSave").onclick=blZSave;
 $("blZBox").addEventListener("click",e=>{const t=e.target.closest("button");if(t&&(t.id==="blZRefresh"||t.id==="blZRetry"))blZLoad(true)});
-$("blZBox").addEventListener("change",e=>{if(e.target.id!=="blZ_item"||!blZL)return;const it=(blZL.items||[]).find(x=>x.id===e.target.value),x=$("blZ_sac");
-  if(it&&it.s&&x){x.value=it.s;$("blZ_sacHow").textContent="From the item in Zoho Books."}});
+$("blZBox").addEventListener("change",e=>{if(!blZL)return;const id=e.target.id;
+  if(id==="blZ_item"){const it=(blZL.items||[]).find(x=>x.id===e.target.value),x=$("blZ_sac");
+    if(it&&it.s&&x){x.value=it.s;$("blZ_sacHow").textContent="From the item in Zoho Books."}
+    $("blZ_free").hidden=!!e.target.value;const h=$("blZ_itemHow");if(h)h.textContent=e.target.value?"Zoho adds the GST from the item.":"The line is typed here, with the GST below."}
+  else if(id==="blZ_cust"&&$("blZ_tax")&&!$("blZ_free").hidden){const pt=blZPickTax(e.target.value);if(pt.id)$("blZ_tax").value=pt.id;$("blZ_taxHow").textContent=blZTaxHow(pt)}});
 $("blEdSave").onclick=blSaveEdit;
 $("blSetClose").onclick=blCloseSet;
 $("blSetSave").onclick=blSaveSet;
