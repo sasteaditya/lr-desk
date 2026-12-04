@@ -61,6 +61,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .f.w2{grid-column:span 2} .f.w3{grid-column:span 3} .f.w4{grid-column:1/-1}
 .f label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em}
 .f input,.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--field);border-radius:7px;padding:7px 9px;min-width:0}
+.f select#i_inco{padding-left:7px;padding-right:2px;font-size:14px}
 .f textarea{resize:vertical;min-height:54px}
 .f input:disabled,.f textarea:disabled{opacity:.75;background:var(--chip)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -1013,8 +1014,10 @@ const PAY_F=[{k:"vehOwn",l:"Vehicle",type:"select",opts:["Market vehicle","Own v
 const payFrom=()=>settings&&settings.payFrom!==undefined?settings.payFrom:"2026-11-08";
 const payOld=d=>!!payFrom()&&!!d.date&&String(d.date)<payFrom()&&!((d.zoho||{}).billId);
 const isOwn=d=>!!d&&d.vehOwn==="Own vehicle";
-const blankLR=()=>({lrNo:"",date:today(),freight:"To Be Billed",vehOwn:"Market vehicle",hireType:"Fixed",podRcvd:"No",billTo:"Consignee",billState:"Maharashtra / 27",items:[blankItem()],cond:{}});
+const blankLR=()=>({lrNo:"",date:today(),freight:"To Be Billed",inco:"FOR Destination",vehOwn:"Market vehicle",hireType:"Fixed",podRcvd:"No",billTo:"Consignee",billState:"Maharashtra / 27",items:[blankItem()],cond:{}});
 
+// Incoterms on the invoice: [printed on the LR, shown in the list]
+const INCO=[["FOR Destination","FOR Destination"],["Ex-Works","Ex-Works (EXW)"],["FCA","FCA (Free Carrier)"],["CPT","CPT (Carriage Paid To)"],["CIP","CIP (Carriage and Insurance Paid To)"],["DAP","DAP (Delivered at Place)"],["DDP","DDP (Delivered Duty Paid)"],["","Not on the invoice"]];
 const SECTIONS=[
  {t:"LR details",kind:1,f:[{k:"date",l:"LR Date",type:"date"},{k:"freight",l:"Freight",type:"select",opts:["To Be Billed","Pre-Paid","To Pay"]},{k:"placementNo",l:"Placement No. (from Placements)",ro:1,w:2}]},
  {t:"Delivery status",status:1},
@@ -1025,7 +1028,7 @@ const SECTIONS=[
  {t:"Consignor (From)",hint:"Pick a past party to fill address and GSTIN",f:[{k:"cnorName",l:"Name",w:2,list:"dlParty",party:"cnor"},{k:"cnorGst",l:"GSTIN",w:2,up:1},{k:"cnorAddr",l:"Address",w:4,type:"area"},{k:"cnorEmail",l:"Email (gets the PDF copy, commas for more than one)",w:3,type:"email",multi:1},{k:"cnorMob",l:"WhatsApp Mobile",type:"tel"},{k:"cnorLoc",l:"Loading location (paste Google Maps link, optional)",w:4}]},
  {t:"Consignee (To)",f:[{k:"cneeName",l:"Name",w:2,list:"dlParty",party:"cnee"},{k:"cneeGst",l:"GSTIN",w:2,up:1},{k:"cneeAddr",l:"Address",w:4,type:"area"},{k:"cneeEmail",l:"Email (gets the PDF copy, commas for more than one)",w:3,type:"email",multi:1},{k:"cneeMob",l:"WhatsApp Mobile",type:"tel"},{k:"cneeLoc",l:"Delivery location for driver (paste Google Maps link, optional)",w:4}]},
  {t:"Billed To",billed:1},
- {t:"Invoice & Order",f:[{k:"inv",l:"GST Inv. No."},{k:"invDate",l:"Inv. Date",type:"date"},{k:"invVal",l:"Inv. Value (Rs.)",mode:"decimal"},{k:"inco",l:"Incoterms"},
+ {t:"Invoice & Order",f:[{k:"inv",l:"GST Inv. No."},{k:"invDate",l:"Inv. Date",type:"date"},{k:"invVal",l:"Inv. Value (Rs.)",mode:"decimal"},{k:"inco",l:"Incoterms",type:"select",opts:INCO},
    {k:"po",l:"P.O. No."},{k:"poDate",l:"P.O. Date",type:"date"},{k:"ewb",l:"E-Way Bill No."},{k:"ewbValid",l:"E-Way Valid Upto",type:"date"},
    {k:"lc",l:"L/C No."},{k:"lcDate",l:"L/C Date",type:"date"},{k:"lcBank",l:"L/C Bank"},{k:"permit",l:"Road Permit"}]},
  {t:"Material",items:1},
@@ -1064,7 +1067,7 @@ function nextNo(){
 function fieldHTML(x){
   const v=esc(cur[x.k]),id="i_"+x.k,cls="f"+(x.w===2?" w2":x.w===3?" w3":x.w===4?" w4":"")+(x.mkt?" mkt":"");
   let input;
-  if(x.type==="select")input=`<select id="${id}" data-k="${x.k}">${x.opts.map(o=>`<option${o===cur[x.k]?" selected":""}>${o}</option>`).join("")}</select>`;
+  if(x.type==="select"){const ov=o=>Array.isArray(o)?o[0]:o,cv=cur[x.k]==null?"":String(cur[x.k]);input=`<select id="${id}" data-k="${x.k}">${x.opts.map(o=>`<option value="${esc(ov(o))}"${ov(o)===cv?" selected":""}>${esc(Array.isArray(o)?o[1]:o)}</option>`).join("")}${cv&&!x.opts.some(o=>ov(o)===cv)?`<option value="${esc(cv)}" selected>${esc(cv)}</option>`:""}</select>`}
   else if(x.type==="area")input=`<textarea id="${id}" data-k="${x.k}" rows="2">${v}</textarea>`;
   else input=`<input id="${id}" data-k="${x.k}" type="${x.type||"text"}" value="${v}"${x.list?` list="${x.list}"`:""}${x.mode?` inputmode="${x.mode}"`:""}${x.party?` data-party="${x.party}"`:""}${x.up?` data-up="1"`:""}${x.multi?" multiple":""}${x.ro?' readonly tabindex="-1" class="ro"':""}>`;
   return `<div class="${cls}"><label for="${id}">${x.l}</label>${input}</div>`;
