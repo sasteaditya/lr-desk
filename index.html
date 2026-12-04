@@ -1321,7 +1321,7 @@ const CACHE_KEY="lrCache1";
 function saveCache(j){try{if(!me)return;localStorage.setItem(CACHE_KEY,JSON.stringify({email:me.email,at:Date.now(),user:me,sign:SIGN,settings,
   lrs:all.slice(0,400),placements:(placements||[]).slice(0,300),parties:sharedParties,vehicles:j&&j.vehicles||[],requests:requests||[],bookings:(bookings||[]).slice(0,200),team:team||[],nextNos:nextNos||null}))}catch(e){try{localStorage.removeItem(CACHE_KEY)}catch(_){}}}
 function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");return c&&c.user&&c.user.email&&Date.now()-c.at<30*86400000?c:null}catch(e){return null}}
-function busy(on,label){["bSave","bPdf","bPrint","bEmail"].forEach(id=>$(id).disabled=on);if(label)$("bPdf").textContent=on?label:"Download PDF"}
+function busy(on,label){["bSave","bPdf","bPrint","bEmail"].forEach(id=>$(id).disabled=on);$("bPdf").textContent=on&&label?label:"Download PDF"}
 
 /* ---------- Google Sheet connection & sign-in ---------- */
 const API=(window.LR_CONFIG&&window.LR_CONFIG.scriptUrl)||"";
@@ -1456,7 +1456,7 @@ async function refresh(first,pre){
     if(Array.isArray(j.team))team=j.team;if(j.nextNos)nextNos=j.nextNos;fillMgrFilter();
     listLoaded=true;
     fillLists();renderList();
-    if(first&&!dirty&&all.length)load(all[0]);
+    
     status();schedule();renderReqBadge();renderDash();renderReqs();renderPlc();renderPay();renderBookBadge();renderBookings();
     renderBillTab();if(document.body.dataset.mode==="bill")renderBilling();
     if(!(pre&&pre.cached)&&Array.isArray(j.needCopy)&&isAdmin())j.needCopy.forEach(no=>queueCopy(no));
@@ -1689,7 +1689,8 @@ $("bCsv").onclick=()=>{
 
 /* ---------- Toolbar, tabs, lock ---------- */
 $("bNew").onclick=()=>{if(dirty&&!confirmLeave())return;newLR()};
-$("bSave").onclick=()=>lockedForMe()?openRequest("edit"):save();$("bPdf").onclick=pdf;$("bPrint").onclick=doPrint;
+async function saveNew(){const isNew=!cur.lrNo;if(!(await save()))return;const no=cur.lrNo;newLR();toast(`${isNew?"Saved as "+no:no+" updated"}. A new LR is open.`)}
+$("bSave").onclick=()=>lockedForMe()?openRequest("edit"):saveNew();$("bPdf").onclick=pdf;$("bPrint").onclick=doPrint;
 $("bLock").onclick=()=>signOut();
 function view(v){document.body.dataset.view=v;$("tForm").setAttribute("aria-selected",v==="form");$("tPrev").setAttribute("aria-selected",v==="preview");if(v==="preview")requestAnimationFrame(fit)}
 $("tForm").onclick=()=>view("form");$("tPrev").onclick=()=>view("preview");view("form");
@@ -1764,7 +1765,7 @@ function setMode(m){
   {const ab=document.querySelector(".nav button[aria-pressed=\"true\"]"),nv=document.querySelector(".nav");if(ab&&nv&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft+=ab.getBoundingClientRect().left-nv.getBoundingClientRect().left-(nv.clientWidth-ab.offsetWidth)/2}
   window.scrollTo(0,0);
 }
-$("vForm").onclick=()=>setMode("form");$("vDash").onclick=()=>setMode("dash");$("vReq").onclick=()=>setMode("reqs");
+$("vForm").onclick=()=>{if(document.body.dataset.mode!=="form"&&cur.lrNo&&!dirty)newLR();setMode("form")};$("vDash").onclick=()=>setMode("dash");$("vReq").onclick=()=>setMode("reqs");
 function renderReqBadge(){
   const n=requests.filter(r=>r.status==="Pending"&&(isAdmin()||(me&&r.byEmail===me.email))).length;
   const b=$("reqBadge");b.textContent=n;b.hidden=!n;
