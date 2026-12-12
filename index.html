@@ -643,6 +643,23 @@ body[data-mode="bill"] .bills{padding-bottom:120px}
 @media (max-width:1599px) and (min-width:1101px){.nav button{padding:8px 9px;font-size:13px;gap:6px}}
 @media (max-width:1365px) and (min-width:1101px){.nav button{padding:8px 6px;gap:5px}.theme-btn span{display:none}}
 @media (max-width:560px){.nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.nav::-webkit-scrollbar{display:none}.nav button{flex:1 0 auto;min-width:48px;padding:6px 5px}#custForm .grid{grid-template-columns:minmax(0,1fr)}.cu-row{flex-direction:column;align-items:stretch}.cu-btns{justify-content:flex-start}}
+/* payment requests in the payment window (v57) */
+.preq{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.preq.on{border-style:solid;border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
+.preq .sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+.preq-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.preq-row .sub{flex:1 1 240px}
+.preq-open{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.preq-main{flex:1 1 300px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.preq-t{font-size:14px;overflow-wrap:anywhere}
+.preq-t .chip.sm{margin-left:0}
+.preq-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.preq-form{display:flex;flex-direction:column;gap:9px}
+.preq-form .seg button{padding:5px 12px;font-size:13px}
+.preq-form .seg button:disabled{opacity:.5;cursor:not-allowed}
+.preq .preq-last{font-size:12px}
+.chip.preq-c{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.preq a.btn,#payZoho a.btn{text-decoration:none}
 
 </style>
 <script>try{var t=localStorage.getItem("lrTheme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -800,6 +817,7 @@ body[data-mode="bill"] .bills{padding-bottom:120px}
     <div id="payPod" class="pod-box" hidden></div><input type="file" id="podFile" accept="image/*,application/pdf" hidden>
     <div class="status mkt" id="payVendNote"></div>
     <div id="payZoho" class="zoho-box"></div>
+    <div id="payReq" class="preq" hidden></div>
     <div class="status" id="payNote"></div>
     <div class="modal-btns"><button class="btn ghost" id="payNewVendor" type="button" style="margin-right:auto">+ New vendor</button><button class="btn ghost" id="payClose" type="button">Close</button><button class="btn primary" id="paySave" type="button" disabled>Saved</button></div>
   </div>
@@ -1166,7 +1184,8 @@ function zohoHTML(L){L=L||cur;
   const btn=settings.zoho&&isAdmin()&&L.lrNo&&String(L.owner||"").trim()&&t>0&&(z.status==="error"||!z.billId||(z.billId&&Number(z.amount)!==t))?`<button type="button" class="btn sm" id="bZoho">${z.billId?"Update Zoho bill":z.status==="error"?"Retry Zoho bill":"Create Zoho bill"}</button>`:"";
   const ref=settings.zoho&&z.billId?`<button type="button" class="btn ghost sm" id="bZohoRef">Refresh</button>`:"";
   const wab=(settings.waOwner||settings.receipts)&&isAdmin()&&z.billId&&(z.payments||[]).length?`<button type="button" class="btn ghost sm" id="bOwnerWa">${settings.receipts?"Send latest receipt to owner":"WhatsApp latest payment to owner"}</button>`:"";
-  return h+(msg||btn||ref?`<div class="zh-msg ${tone}">${msg} ${btn}${ref}${wab}</div>`:"");
+  const zl=settings.zohoBills&&z.billId?`<a class="btn ghost sm" href="${esc(settings.zohoBills+encodeURIComponent(z.billId))}" target="_blank" rel="noopener">Open in Zoho Books</a>`:"";
+  return h+(msg||btn||ref?`<div class="zh-msg ${tone}">${msg} ${btn}${ref}${zl}${wab}</div>`:"");
 }
 async function zohoCheck(quiet){if(!settings.zoho||!cur.lrNo||!(cur.zoho&&cur.zoho.billId))return;const no=cur.lrNo;
   try{const j=await api("zohoStatus",{lrNo:no},45000);if(j.zoho&&cur.lrNo===no){cur.zoho=j.zoho;const i=all.findIndex(d=>d.lrNo===no);if(i>=0)all[i].zoho=j.zoho;refreshZoho()}if(!quiet&&j.error)toast("Zoho Books: "+j.error)}catch(e){if(!quiet)toast(e.message)}}
@@ -2268,7 +2287,7 @@ setInterval(()=>{if(unlocked&&isAdmin()&&settings.wa&&document.body.dataset.mode
 
 /* ===================== Payments tab: vehicle owner bills and payments (after the LR is issued) ===================== */
 let payFilter="setup",pd=null,payOrig=null;
-const PAYF=[["setup","To set up"],["adv","Advance due"],["await","Awaiting stamped LR"],["ready","Ready to pay balance"],["paid","Paid"],["own","Own vehicles"],["all","All"]];
+const PAYF=[["setup","To set up"],["req","Requested"],["adv","Advance due"],["await","Awaiting stamped LR"],["ready","Ready to pay balance"],["paid","Paid"],["own","Own vehicles"],["all","All"]];
 function payState(d){
   if(isOwn(d))return"own";const z=d.zoho||{};
   if(!z.billId||z.status==="error"&&!z.billId)return"setup";
@@ -2276,7 +2295,7 @@ function payState(d){
   if(bal<=0)return"paid";if(paid<=0)return"adv";return d.podRcvd==="Yes"?"ready":"await";
 }
 const PAY_SETUP_DAYS=60;
-function payInFilter(d,f){const st=payState(d);if(f==="all")return true;if(f==="setup"&&st==="setup")return (Date.now()-new Date(String(d.date||"")+"T00:00:00").getTime())<PAY_SETUP_DAYS*86400000;if(f==="ready")return st==="ready"||(st==="adv"&&d.podRcvd==="Yes");return st===f}
+function payInFilter(d,f){const st=payState(d);if(f==="all")return true;if(f==="req")return !!preqOpenOf(d);if(f==="setup"&&st==="setup")return (Date.now()-new Date(String(d.date||"")+"T00:00:00").getTime())<PAY_SETUP_DAYS*86400000;if(f==="ready")return st==="ready"||(st==="adv"&&d.podRcvd==="Yes");return st===f}
 function payAck(d){const w=((d.zoho||{}).payWa||[]).filter(x=>x.to);const l=w[w.length-1];if(!l)return"";
   return l.ack==="received"?`<span class="wa-ok">Confirmed</span>`:l.ack==="question"?`<span class="wa-q" title="${esc(l.ackText||"")}">Question</span>`:`<span class="sub">WhatsApp sent</span>`}
 function renderPay(){
@@ -2284,8 +2303,9 @@ function renderPay(){
   const q=($("payQ").value||"").trim().toLowerCase();
   const base=all.filter(d=>d.lrNo&&!d.deleted&&!payOld(d));
   const counts={};PAYF.forEach(([k])=>counts[k]=base.filter(d=>payInFilter(d,k)).length);
-  {const bd=$("payBadge");if(bd){bd.textContent=counts.ready;bd.hidden=!counts.ready}}
-  $("payTabs").innerHTML=PAYF.map(([k,l])=>`<button type="button" data-pf="${k}" aria-pressed="${k===payFilter}">${l}${k!=="all"&&counts[k]?` <em class="pill-n${k==="ready"?" red":""}">${counts[k]}</em>`:""}</button>`).join("");
+  if(!payPicked&&payFilter==="setup"&&counts.req&&isAdmin())payFilter="req";   // requests waiting: admins start there
+  {const nb=base.filter(d=>payInFilter(d,"ready")||preqOpenOf(d)).length,bd=$("payBadge");if(bd){bd.textContent=nb;bd.hidden=!nb}}
+  $("payTabs").innerHTML=PAYF.filter(([k])=>k!=="req"||settings.payReq).map(([k,l])=>`<button type="button" data-pf="${k}" aria-pressed="${k===payFilter}">${l}${k!=="all"&&counts[k]?` <em class="pill-n${k==="ready"||k==="req"?" red":""}">${counts[k]}</em>`:""}</button>`).join("");
   const list=base.filter(d=>payInFilter(d,payFilter)).filter(d=>!q||[d.lrNo,d.clientLrNo,d.veh,d.owner,d.cnorName,d.cneeName,d.placementNo,(d.zoho||{}).billNo].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.lrNo).localeCompare(String(a.lrNo)));
   const mk=base.filter(d=>!isOwn(d)&&(d.zoho||{}).billId),sum=f=>mk.reduce((a,d)=>a+(Number(f(d))||0),0);
@@ -2300,7 +2320,7 @@ function renderPay(){
         <td>${own?"":esc(d.owner||"")}<div class="sub">${esc([d.cnorName,d.cneeName].filter(Boolean).join(" to "))}</div></td>
         <td class="r nw">${own?"":hire>0?rs(hire):""}</td><td class="r nw">${z.billId&&!own?rs(z.paid||0):""}</td><td class="r nw">${z.billId&&!own?`<b>${rs(bal(d))}</b>`:""}</td>
         <td class="nw">${d.podRcvd==="Yes"?`<span class="chip sm done">${esc(fd(d.podDate||"")||"Yes")}</span>`:own?"":`<span class="sub">Not yet</span>`}</td>
-        <td class="nw">${own?"":payAck(d)}</td><td class="nw">${chip} <button type="button" class="btn ghost sm">Open</button></td></tr>`}).join("")}</tbody></table>`
+        <td class="nw">${own?"":payAck(d)}</td><td class="nw">${chip}${preqOpenOf(d)?` <span class="chip sm preq-c" title="${esc("Requested by "+(preqOpenOf(d).byName||""))}">Requested ${rs(preqOpenOf(d).amt)}</span>`:""} <button type="button" class="btn ghost sm">Open</button></td></tr>`}).join("")}</tbody></table>`
     :`<div class="empty">${base.length?"No LRs here.":"No LRs yet."}</div>`;
 }
 function payFieldHTML(x){
@@ -2316,7 +2336,7 @@ function payRender(){
   $("payForm").innerHTML=`<div class="grid">${PAY_F.map(payFieldHTML).join("")}</div>`;
   {const pp=$("payPod");pp.hidden=!settings.bookings;pp.innerHTML=podHTML(d)}
   $("payBox").querySelector(".modal-in").classList.toggle("own-veh",isOwn(d));
-  $("payZoho").innerHTML=zohoHTML(d);$("payVendNote").innerHTML=vendorNote(d.owner,isOwn(d));
+  $("payZoho").innerHTML=zohoHTML(d);preqRender();$("payVendNote").innerHTML=vendorNote(d.owner,isOwn(d));
   const ch=JSON.stringify(PAY_F.map(x=>d[x.k]||""))!==JSON.stringify(PAY_F.map(x=>payOrig[x.k]||""));
   $("paySave").textContent=ch?"Save":"Saved";$("paySave").disabled=!ch;
   $("payNote").textContent=(d.zoho||{}).billId&&!isAdmin()?"The Zoho bill is made, so only an admin can change the vendor or hire. You can mark the stamped LR.":"";
@@ -2328,8 +2348,8 @@ async function openPay(no){
   if(!isOwn(pd)&&!String(pd.owner||"").trim()){const o=(window._vehicles||{})[String(pd.veh||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase()];
     if(o&&o.own==="Own vehicle")pd.vehOwn="Own vehicle";else if(o){pd.owner=o.owner||"";pd.ownerMob=pd.ownerMob||o.mob||"";pd.ownerPan=pd.ownerPan||o.pan||"";if(o.hireType)pd.hireType=o.hireType}}
   payOrig=JSON.parse(JSON.stringify(d));if(!payOrig.vehOwn)payOrig.vehOwn="Market vehicle";if(!payOrig.hireType)payOrig.hireType="Fixed";if(!payOrig.podRcvd)payOrig.podRcvd="No";
-  $("payNote").dataset.warn="";payRender();$("payBox").hidden=false;
-  if(settings.zoho&&(pd.zoho||{}).billId){try{const j=await api("zohoStatus",{lrNo:no},45000);if(j.zoho&&pd&&pd.lrNo===no){pd.zoho=j.zoho;payOrig.zoho=j.zoho;payStore(no,{zoho:j.zoho});$("payZoho").innerHTML=zohoHTML(pd)}}catch(e){}}
+  $("payNote").dataset.warn="";preqForm=null;preqCancelArm=0;payRender();$("payBox").hidden=false;
+  if(settings.zoho&&(pd.zoho||{}).billId){try{const j=await api("zohoStatus",{lrNo:no},45000);if(j.zoho&&pd&&pd.lrNo===no){pd.zoho=j.zoho;payOrig.zoho=j.zoho;payStore(no,{zoho:j.zoho});preqTake(no,j);$("payZoho").innerHTML=zohoHTML(pd);preqRender();renderPay()}}catch(e){}}
 }
 function payStore(no,patch){const i=all.findIndex(x=>x.lrNo===no);if(i>=0)Object.assign(all[i],patch);if(cur.lrNo===no){Object.assign(cur,patch);refreshZoho()}}
 $("payForm").addEventListener("input",e=>{const k=e.target.dataset.pk;if(!k)return;let v=e.target.value;if(k==="ownerPan"){v=v.toUpperCase();e.target.value=v}pd[k]=v;
@@ -2344,13 +2364,13 @@ $("paySave").onclick=async()=>{const b=$("paySave");b.disabled=true;b.textConten
   catch(err){toast(err.message);payRender()}};
 $("payZoho").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!pd)return;const no=pd.lrNo;
   if(b.dataset.rcpt){openReceipt(no,b.dataset.rcpt,b);return}
-  if(b.id==="bZohoRef"){b.disabled=true;b.textContent="Checking…";try{const j=await api("zohoStatus",{lrNo:no},45000);if(j.zoho){pd.zoho=j.zoho;payOrig.zoho=j.zoho;payStore(no,{zoho:j.zoho})}if(j.error)toast("Zoho Books: "+j.error)}catch(err){toast(err.message)}$("payZoho").innerHTML=zohoHTML(pd);renderPay();return}
+  if(b.id==="bZohoRef"){b.disabled=true;b.textContent="Checking…";try{const j=await api("zohoStatus",{lrNo:no},45000);if(j.zoho){pd.zoho=j.zoho;payOrig.zoho=j.zoho;payStore(no,{zoho:j.zoho})}preqTake(no,j);if(j.error)toast("Zoho Books: "+j.error)}catch(err){toast(err.message)}$("payZoho").innerHTML=zohoHTML(pd);preqRender();renderPay();return}
   if(b.id==="bOwnerWa"){b.disabled=true;b.textContent="Sending…";try{const j=await api("ownerPayWa",{lrNo:no},45000);if(j.zoho){pd.zoho=j.zoho;payStore(no,{zoho:j.zoho})}
       const parts=[j.waSent?(j.receipt?"Receipt":"Payment message")+" sent on WhatsApp to "+j.waSent:"",j.mailTo?"receipt emailed to "+j.mailTo:""].filter(Boolean);
       toast(parts.length?parts.join(", ")+(j.bulk>1?` (one receipt covering ${j.bulk} LRs paid together)`:""):(j.error||"Not sent"))}catch(err){toast(err.message)}$("payZoho").innerHTML=zohoHTML(pd);renderPay();return}
   if(b.id==="bZoho"){if(!$("paySave").disabled){toast("Save the changes first.");return}b.disabled=true;b.textContent="Working…";
     try{const j=await api("zohoBill",{lrNo:no},60000);pd.zoho=j.lr.zoho;payOrig.zoho=pd.zoho;payStore(no,{zoho:pd.zoho,owner:j.lr.owner});toast(pd.zoho.status==="ok"?"Zoho Books bill ready":"Zoho Books: "+pd.zoho.error)}catch(err){toast(err.message)}
-    $("payZoho").innerHTML=zohoHTML(pd);renderPay()}});
+    $("payZoho").innerHTML=zohoHTML(pd);preqRender();renderPay()}});
 $("payClose").onclick=()=>{if(!$("paySave").disabled&&!confirmClose())return;$("payBox").hidden=true;pd=null};
 // Payment receipt PDF (made by the Sheet script from the Zoho Books payment). The tab opens straight away so browsers do not block it.
 async function openReceipt(no,key,b){
@@ -2366,7 +2386,7 @@ async function openReceipt(no,key,b){
 function confirmClose(){const n=$("payNote");if(n.dataset.warn==="1"){n.dataset.warn="";return true}n.dataset.warn="1";n.textContent="You have unsaved changes. Click Close again to discard them.";return false}
 
 $("payList").addEventListener("click",e=>{const r=e.target.closest("[data-pay]");if(r)openPay(r.dataset.pay)});
-$("payTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){payFilter=b.dataset.pf;renderPay()}});
+$("payTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(b){payFilter=b.dataset.pf;payPicked=true;renderPay()}});
 $("payQ").addEventListener("input",renderPay);
 $("payForm").addEventListener("change",e=>{if(e.target.dataset.pk==="owner"){const i=vendorInfo(e.target.value);if(i&&i.name&&i.name!==e.target.value){e.target.value=i.name;pd.owner=i.name}}});
 $("vPay").onclick=()=>setMode("pay");
@@ -3708,6 +3728,75 @@ $("blSetBox").addEventListener("click",e=>{
 });
 $("blSetBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="blNewParty"){e.preventDefault();$("blSetBox").querySelector('[data-sact="addParty"]').click()}});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("blZBox").hidden){if(!blZBusy){$("blZBox").hidden=true;blZ=null}}else if(!$("blEdBox").hidden){$("blEdBox").hidden=true;blEdRow=null}else if(!$("blSetBox").hidden)blCloseSet();else if(blSel.size&&document.body.dataset.mode==="bill"){blSel.clear();blSyncCbs();blSelUpdate()}});
+/* ===================== Payment requests (LR Desk v57): in the Owner payment window, whoever manages the trip asks for
+   an advance, the balance or another amount. LR Desk puts the request on the owner's bill in Zoho Books and emails the
+   admins; money goes out only when the bill is paid in Zoho Books, and the request then closes by itself. ===================== */
+const PRK={advance:"advance",balance:"balance",other:"payment"};
+let preqForm=null,preqBusy=false,preqCancelArm=0,payPicked=false;
+function preqOpenOf(d){return(d&&d.payReq&&d.payReq.open)||null}
+function preqBal(d){const z=(d&&d.zoho)||{};return z.balance!==undefined?Number(z.balance)||0:Number(z.amount)||0}
+function preqCanBal(d){return isAdmin()||(d&&d.podRcvd==="Yes")}
+function preqLastHTML(x){
+  const st=x.status==="paid"?`paid ${rs(x.paidAmt||0)}${x.paidOn?" on "+esc(fd(x.paidOn)):""}`:x.status==="cancelled"?`cancelled by ${esc(x.closedBy||"")}`:x.status==="void"?"closed, the bill was voided":esc(x.status||"");
+  return `<div class="sub preq-last">Last request: ${rs(x.amt)} ${esc(PRK[x.kind]||"payment")} by ${esc(x.byName||"")}, ${st}.</div>`;
+}
+function preqFormHTML(d,bal){
+  const f=preqForm,canBal=preqCanBal(d);
+  const kb=(key,label,off,why)=>`<button type="button" data-prk="${key}" aria-pressed="${f.kind===key}"${off?` disabled title="${esc(why)}"`:""}>${label}</button>`;
+  return `<div class="preq-form"><div class="preq-t"><b>Request a payment</b> <span class="sub">to ${esc(d.owner||"the vehicle owner")}</span></div>
+    <div class="seg" role="group" aria-label="Payment for">${kb("advance","Advance")}${kb("balance","Balance "+rs(bal),!canBal,"The balance can be requested once the stamped LR is received")}${kb("other","Other amount")}</div>
+    <div class="grid"><div class="f"><label for="preqAmt">Amount (Rs.)</label><input id="preqAmt" inputmode="decimal" autocomplete="off" value="${esc(f.amt)}"></div>
+      <div class="f w3"><label for="preqNote">Note <small>(optional)</small></label><input id="preqNote" maxlength="120" autocomplete="off" placeholder="For example: diesel at loading" value="${esc(f.note)}"></div></div>
+    <div class="sub">Balance on the Zoho Books bill: <b>${rs(bal)}</b>.${canBal?"":" The balance can be requested once the stamped LR is received."} Money goes out only when it is paid in Zoho Books.</div>
+    <div class="status dirty" id="preqErr"${f.err?"":" hidden"}>${esc(f.err||"")}</div>
+    <div class="preq-btns"><button type="button" class="btn ghost sm" id="bPreqBack"${preqBusy?" disabled":""}>Cancel</button><button type="button" class="btn primary sm" id="bPreqSend"${preqBusy?" disabled":""}>${preqBusy?"Sending…":"Send request"}</button></div></div>`;
+}
+function preqHTML(d){
+  const z=(d&&d.zoho)||{};
+  if(!settings.payReq||!d||!d.lrNo||isOwn(d)||!z.billId)return"";
+  const o=preqOpenOf(d),bal=preqBal(d),last=((d.payReq||{}).log||[])[0],lastH=last?preqLastHTML(last):"";
+  if(o){
+    const zl=isAdmin()&&settings.zohoBills?`<a class="btn sm primary" href="${esc(settings.zohoBills+encodeURIComponent(z.billId))}" target="_blank" rel="noopener">Pay in Zoho Books</a>`:"";
+    return `<div class="preq-open"><div class="preq-main"><div class="preq-t"><span class="chip sm preq-c">Payment requested</span> <b>${rs(o.amt)} ${esc(PRK[o.kind]||"payment")}</b></div>
+      <div class="sub">By ${esc(o.byName||o.by||"")}, ${esc(o.at||"")}${o.note?". Note: "+esc(o.note):""}</div>
+      <div class="sub">${o.zf?"It is on the Zoho Books bill (Payment Request field) and in the bill's history.":"It is in the Zoho Books bill's history."} It closes by itself when Zoho Books shows the payment.</div></div>
+      <div class="preq-btns">${zl}<button type="button" class="btn ghost sm" id="bPreqCancel">${preqCancelArm>Date.now()?"Yes, cancel it":"Cancel request"}</button></div></div>`;
+  }
+  if(bal<=0)return lastH;
+  if(preqForm&&preqForm.no===d.lrNo)return preqFormHTML(d,bal)+lastH;
+  return `<div class="preq-row"><button type="button" class="btn sm" id="bPreq">Request payment</button><span class="sub">Ask for an advance or the balance. It goes onto the owner's bill in Zoho Books for payment.</span></div>`+lastH;
+}
+function preqRender(){const el=$("payReq");if(!el)return;const h=pd?preqHTML(pd):"";el.innerHTML=h;el.hidden=!h;el.classList.toggle("on",!!preqOpenOf(pd))}
+// A server answer that carries the LR's payment request
+function preqTake(no,j){if(!j||!("payReq" in j))return;if(pd&&pd.lrNo===no){pd.payReq=j.payReq;if(payOrig)payOrig.payReq=j.payReq}payStore(no,{payReq:j.payReq})}
+$("payReq").addEventListener("input",e=>{if(!preqForm)return;if(e.target.id==="preqAmt")preqForm.amt=e.target.value;if(e.target.id==="preqNote")preqForm.note=e.target.value});
+$("payReq").addEventListener("keydown",e=>{if(e.key==="Enter"&&preqForm&&(e.target.id==="preqAmt"||e.target.id==="preqNote")){e.preventDefault();const b=$("bPreqSend");if(b&&!b.disabled)b.click()}});
+$("payReq").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||!pd||b.disabled)return;const d=pd,no=d.lrNo;
+  if(b.id==="bPreq"){const paid=Number((d.zoho||{}).paid)||0,bal=preqBal(d),kind=paid>0?(preqCanBal(d)?"balance":"other"):"advance";
+    preqForm={no,kind,amt:kind==="balance"?String(bal):"",note:"",err:""};preqRender();const a=$("preqAmt");if(a)a.focus();return}
+  if(b.dataset.prk){if(!preqForm)return;const k=b.dataset.prk,bal=preqBal(d);
+    if(k==="balance")preqForm.amt=String(bal);else if(preqForm.kind==="balance"&&Number(preqForm.amt)===bal)preqForm.amt="";
+    preqForm.kind=k;preqForm.err="";preqRender();const a=$("preqAmt");if(a){a.focus();a.select()}return}
+  if(b.id==="bPreqBack"){preqForm=null;preqRender();return}
+  if(b.id==="bPreqSend"){if(preqBusy||!preqForm)return;
+    const amt=Math.round((Number(String(preqForm.amt).replace(/[,\s]/g,""))||0)*100)/100,bal=preqBal(d);
+    const err=!$("paySave").disabled?"Save the changes above first.":!(amt>0)?"Enter the amount to pay.":amt>bal+0.005?`The amount is more than the balance of ${rs(bal)} on the Zoho Books bill.`:"";
+    if(err){preqForm.err=err;preqRender();return}
+    preqBusy=true;preqForm.err="";preqRender();
+    try{const j=await api("payReqAdd",{lrNo:no,kind:preqForm.kind,amt,note:preqForm.note||""},90000);
+      if(j.zoho){if(pd&&pd.lrNo===no){pd.zoho=j.zoho;payOrig.zoho=j.zoho}payStore(no,{zoho:j.zoho})}
+      preqTake(no,j);preqForm=null;
+      toast(`Request sent: ${rs(amt)}. It is on the owner's bill in Zoho Books${j.mailed?" and the admins got an email":""}.${j.hint?" "+j.hint:""}`)}
+    catch(err){if(preqForm)preqForm.err=err.message}
+    finally{preqBusy=false}
+    if(pd&&pd.lrNo===no){$("payZoho").innerHTML=zohoHTML(pd);preqRender()}renderPay();return}
+  if(b.id==="bPreqCancel"){const o=preqOpenOf(d);if(!o)return;
+    if(preqCancelArm<Date.now()){preqCancelArm=Date.now()+5000;preqRender();setTimeout(()=>{if(preqCancelArm&&preqCancelArm<=Date.now()){preqCancelArm=0;preqRender()}},5100);return}
+    preqCancelArm=0;b.disabled=true;b.textContent="Cancelling…";
+    try{const j=await api("payReqCancel",{lrNo:no,id:o.id},60000);preqTake(no,j);toast(j.note||"Request cancelled. It is noted on the Zoho Books bill.")}catch(err){toast(err.message)}
+    preqRender();renderPay();return}
+});
 // Deep link ?lr=ATLR00057 (the billing site opens LRs this way)
 let lrPending=null;
 function openPendingLR(final){
