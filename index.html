@@ -786,7 +786,7 @@ body[data-mode="bill"] .bills{padding-bottom:120px}
     <div class="grid">
       <div class="f w2"><label for="vn_name">Vendor name (as it should appear in Zoho Books)</label><input id="vn_name" maxlength="200" required></div>
       <div class="f w2"><label for="vn_company">Company name, if different</label><input id="vn_company" maxlength="200"></div>
-      <div class="f"><label for="vn_person">Contact person</label><input id="vn_person" maxlength="100"></div>
+      <div class="f"><label for="vn_person">Contact person's name</label><input id="vn_person" maxlength="100"></div>
       <div class="f"><label for="vn_mobile">Mobile (WhatsApp)</label><input id="vn_mobile" type="tel" inputmode="tel" maxlength="16"></div>
       <div class="f w2"><label for="vn_email">Email</label><input id="vn_email" type="email" inputmode="email" autocapitalize="off"></div>
     </div>
@@ -2412,13 +2412,15 @@ function vendOpen(prefill,done){vendDone=done||null;
   $("vendBox").hidden=false;$("vn_name").focus();
 }
 function vendClear(){["holder","bank","acc","acc2","ifsc"].forEach(k=>$("vn_"+k).value="")}
-function vendErr(m,id){const e=$("vendMsg");e.className="status dirty";e.textContent=m;if(id)$(id).focus();return false}
+function vendErr(m,id){const e=$("vendMsg");e.className="status dirty";e.textContent=m;if(id)$(id).focus();if(window.matchMedia&&matchMedia("(max-width:700px)").matches)toast(m);return false}
 function vendRead(){
   const g=k=>$("vn_"+k).value.trim(),up=k=>{const v=g(k).toUpperCase().replace(/\s/g,"");$("vn_"+k).value=v;return v};
   const v={name:g("name"),company:g("company"),person:g("person"),mobile:g("mobile"),email:g("email"),pan:up("pan"),gstin:up("gstin"),state:$("vn_state").value,terms:$("vn_terms").value,address:g("address"),city:g("city"),pin:g("pin"),vehicles:g("vehicles")};
   if(v.name.length<3)return vendErr("Enter the vendor name.","vn_name");
   if(v.pan&&!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v.pan))return vendErr("PAN should look like ABCDE1234F.","vn_pan");
   if(v.gstin&&!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$/.test(v.gstin))return vendErr("GSTIN should be 15 characters, like 27ABCDE1234F1Z5.","vn_gstin");
+  if(v.name.replace(/\D/g,"").length>=5)return vendErr("The vendor name has a number in it. Type only the name here; the number goes in Mobile (WhatsApp).","vn_name");
+  if(v.person.replace(/\D/g,"").length>=5)return vendErr("Type the contact person's name here, not a number. The number goes in Mobile (WhatsApp).","vn_person");
   if(v.mobile&&v.mobile.replace(/\D/g,"").slice(-10).length!==10)return vendErr("Mobile should be 10 digits.","vn_mobile");
   if(v.pin&&!/^[1-9][0-9]{5}$/.test(v.pin))return vendErr("PIN code should be 6 digits.","vn_pin");
   if(isAdmin()){const acc=g("acc").replace(/\s/g,""),acc2=g("acc2").replace(/\s/g,""),ifsc=up("ifsc"),holder=g("holder"),bank=g("bank");
