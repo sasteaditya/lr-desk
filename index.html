@@ -3728,8 +3728,8 @@ $("blSetBox").addEventListener("click",e=>{
 });
 $("blSetBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="blNewParty"){e.preventDefault();$("blSetBox").querySelector('[data-sact="addParty"]').click()}});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("blZBox").hidden){if(!blZBusy){$("blZBox").hidden=true;blZ=null}}else if(!$("blEdBox").hidden){$("blEdBox").hidden=true;blEdRow=null}else if(!$("blSetBox").hidden)blCloseSet();else if(blSel.size&&document.body.dataset.mode==="bill"){blSel.clear();blSyncCbs();blSelUpdate()}});
-/* ===================== Payment requests (LR Desk v57): in the Owner payment window, whoever manages the trip asks for
-   an advance, the balance or another amount. LR Desk puts the request on the owner's bill in Zoho Books and emails the
+/* ===================== Payment requests (LR Desk v57; v58 WhatsApp wording and ?pay= link): in the Owner payment window, whoever manages the trip asks for
+   an advance, the balance or another amount. LR Desk puts the request on the owner's bill in Zoho Books and WhatsApps the
    admins; money goes out only when the bill is paid in Zoho Books, and the request then closes by itself. ===================== */
 const PRK={advance:"advance",balance:"balance",other:"payment"};
 let preqForm=null,preqBusy=false,preqCancelArm=0,payPicked=false;
@@ -3787,7 +3787,7 @@ $("payReq").addEventListener("click",async e=>{
     try{const j=await api("payReqAdd",{lrNo:no,kind:preqForm.kind,amt,note:preqForm.note||""},90000);
       if(j.zoho){if(pd&&pd.lrNo===no){pd.zoho=j.zoho;payOrig.zoho=j.zoho}payStore(no,{zoho:j.zoho})}
       preqTake(no,j);preqForm=null;
-      toast(`Request sent: ${rs(amt)}. It is on the owner's bill in Zoho Books${j.mailed?" and the admins got an email":""}.${j.hint?" "+j.hint:""}`)}
+      toast(`Request sent: ${rs(amt)}. It is on the owner's bill in Zoho Books${j.wa?" and the admins got a WhatsApp":""}.${j.hint?" "+j.hint:""}`)}
     catch(err){if(preqForm)preqForm.err=err.message}
     finally{preqBusy=false}
     if(pd&&pd.lrNo===no){$("payZoho").innerHTML=zohoHTML(pd);preqRender()}renderPay();return}
@@ -3797,16 +3797,16 @@ $("payReq").addEventListener("click",async e=>{
     try{const j=await api("payReqCancel",{lrNo:no,id:o.id},60000);preqTake(no,j);toast(j.note||"Request cancelled. It is noted on the Zoho Books bill.")}catch(err){toast(err.message)}
     preqRender();renderPay();return}
 });
-// Deep link ?lr=ATLR00057 (the billing site opens LRs this way)
-let lrPending=null;
+// Deep link ?lr=ATLR00057 (the billing site opens LRs this way); ?pay=ATLR00057 (the payment request WhatsApp) opens its payment window
+let lrPending=null,lrPendingPay=false;
 function openPendingLR(final){
   if(!lrPending||!unlocked)return;const no=lrPending;
-  if(all.some(x=>x.lrNo===no)){lrPending=null;if(dirty){toast(`Save or discard the LR you were working on, then open ${no} from Saved LRs.`);return}openLR(no);return}
-  if(final){lrPending=null;toast(`${no} is not in your LRs.`)}
+  if(all.some(x=>x.lrNo===no)){lrPending=null;if(lrPendingPay){lrPendingPay=false;setMode("pay");openPay(no);return}if(dirty){toast(`Save or discard the LR you were working on, then open ${no} from Saved LRs.`);return}openLR(no);return}
+  if(final){lrPending=null;lrPendingPay=false;toast(`${no} is not in your LRs.`)}
 }
 
 (function start(){
-  try{const q=new URLSearchParams(location.search),bk=q.get("bk"),ln=q.get("lr");if(bk&&/^[A-Za-z0-9-]{3,24}$/.test(bk)){bkPending=bk.toUpperCase();history.replaceState(null,"",location.pathname)}if(ln&&/^[A-Za-z0-9\/-]{3,30}$/.test(ln)){lrPending=ln.toUpperCase();history.replaceState(null,"",location.pathname)}}catch(e){}
+  try{const q=new URLSearchParams(location.search),bk=q.get("bk"),ln=q.get("lr");if(bk&&/^[A-Za-z0-9-]{3,24}$/.test(bk)){bkPending=bk.toUpperCase();history.replaceState(null,"",location.pathname)}if(ln&&/^[A-Za-z0-9\/-]{3,30}$/.test(ln)){lrPending=ln.toUpperCase();history.replaceState(null,"",location.pathname)}const pl=q.get("pay");if(pl&&/^[A-Za-z0-9\/-]{3,30}$/.test(pl)){lrPending=pl.toUpperCase();lrPendingPay=true;history.replaceState(null,"",location.pathname)}}catch(e){}
   let draft=null;try{draft=JSON.parse(localStorage.getItem("lrDraft")||"null")}catch(e){}
   if(draft&&typeof draft==="object"){cur=Object.assign(blankLR(),draft);dirty=true}
   document.body.dataset.mode="plc";buildForm();schedule();status();
