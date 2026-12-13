@@ -660,6 +660,15 @@ body[data-mode="bill"] .bills{padding-bottom:120px}
 .preq .preq-last{font-size:12px}
 .chip.preq-c{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .preq a.btn,#payZoho a.btn{text-decoration:none}
+/* driver delivery check (v59) */
+.drv-note{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.45}
+.drv-note b{color:var(--ink)}
+.drv-note.flag{color:var(--danger);padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--danger) 9%,transparent)}
+.drv-note.flag b{color:var(--danger)}
+.chip.drv-flag{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.chip.drv-ny{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pod-row.drv-ph{margin-top:8px}
+.pod-row.drv-ph .sub{margin-left:4px}
 
 </style>
 <script>try{var t=localStorage.getItem("lrTheme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -712,7 +721,7 @@ body[data-mode="bill"] .bills{padding-bottom:120px}
     <div class="f"><label for="fBill">Billed To</label><select id="fBill"></select></div>
     <div class="f"><label for="fCnor">Consignor</label><select id="fCnor"></select></div>
     <div class="f"><label for="fCnee">Consignee</label><select id="fCnee"></select></div>
-    <div class="f"><label for="fStatus">Status</label><select id="fStatus"><option value="">All</option><option value="transit">In Transit</option><option value="delivered">Delivered</option></select></div>
+    <div class="f"><label for="fStatus">Status</label><select id="fStatus"><option value="">All</option><option value="transit">In Transit</option><option value="delivered">Delivered</option><option value="drvflag">Call driver</option></select></div>
     <div class="f"><label for="fFreight">Freight</label><select id="fFreight"><option value="">All</option><option>Pre-Paid</option><option>To Pay</option><option>To Be Billed</option></select></div>
     <div class="f"><label for="fBy">Created by</label><select id="fBy"></select></div>
     <div class="f"><label for="fPay">Owner payment</label><select id="fPay"><option value="">All</option><option value="due">Balance due</option><option value="ready">Ready to pay balance</option><option value="paid">Fully paid</option><option value="nobill">Market vehicle, no Zoho bill</option><option value="own">Own vehicle</option></select></div>
@@ -1632,11 +1641,11 @@ function statusHTML0(){
   if(!cur.lrNo)return `<div class="stat-row"><span class="chip draft">Not saved</span><span class="status">Save the LR first. Its status starts as In Transit.</span></div>`;
   if(cur.delivered)return `<div class="stat-row"><span class="chip done">Delivered${cur.deliveredOn?" · "+fd(cur.deliveredOn):""}</span>
     <span class="status" id="statNote">${cur.deliveryEmailedAt?`Delivery email sent ${esc(cur.deliveryEmailedAt)}${cur.deliveryEmailedTo?" to "+esc(cur.deliveryEmailedTo):""}.`:"No delivery email was sent."}</span>
-    ${isAdmin()?`<button type="button" class="btn ghost" id="bUndeliver">Undo, back to In Transit</button>`:""}</div>`;
+    ${isAdmin()?`<button type="button" class="btn ghost" id="bUndeliver">Undo, back to In Transit</button>`:""}</div>${drvNoteHTML(cur)}`;
   return `<div class="stat-row"><span class="chip transit">In Transit</span>
     <div class="f"><label for="i_delDate">Delivered on</label><input id="i_delDate" type="date" value="${today()}"></div>
     <button type="button" class="btn primary" id="bDeliver">Mark as delivered</button>
-    <span class="status" id="statNote">${statusNote()}</span></div>`;
+    <span class="status" id="statNote">${statusNote()}</span></div>${drvNoteHTML(cur)}`;
 }
 function statusNote(){
   if(!settings.deliveryEmail)return "Delivery emails are switched off in Settings.";
@@ -1816,7 +1825,7 @@ function dFiltered(){
   return all.filter(d=>{
     if(f&&(d.date||"")<f)return false;if(t&&(d.date||"")>t)return false;
     if(DF.bill&&billOf(d)!==DF.bill)return false;if(DF.cnor&&d.cnorName!==DF.cnor)return false;if(DF.cnee&&d.cneeName!==DF.cnee)return false;
-    if(DF.status==="transit"&&d.delivered)return false;if(DF.status==="delivered"&&!d.delivered)return false;
+    if(DF.status==="transit"&&d.delivered)return false;if(DF.status==="delivered"&&!d.delivered)return false;if(DF.status==="drvflag"&&!drvFlag(d))return false;
     if(DF.freight&&d.freight!==DF.freight)return false;
     if(DF.pay){if(payOld(d))return false;const b=zBal(d),own=d.vehOwn==="Own vehicle";if(DF.pay==="own"?!own:own||(DF.pay==="nobill"?b!==null:DF.pay==="paid"?!(b===0):DF.pay==="due"?!(b>0):!(b>0&&d.podRcvd==="Yes")))return false}if(DF.by&&(d.createdByName||d.createdBy)!==DF.by)return false;
     if(q&&![d.lrNo,d.clientLrNo,d.owner,d.placementNo,d.veh,d.cnorName,d.cneeName,billOf(d),d.inv,d.dno,d.po,d.ewb,d.lp,d.dest].join(" ").toLowerCase().includes(q))return false;
@@ -1857,7 +1866,7 @@ function renderResults(){
       <td class="mono"><button type="button" class="lnk" data-open="${esc(d.lrNo)}">${esc(d.lrNo)}</button>${isClient(d)?`<div class="sub">Client LR ${esc(d.clientLrNo||"")}</div>`:""}${requests.some(r=>r.lrNo===d.lrNo&&r.status==="Pending")?' <span class="chip req sm" title="Pending request">Request</span>':""}</td>
       <td class="nw">${fd(d.date)}</td><td class="mono nw">${esc(d.veh)}</td><td>${esc(d.cnorName)}</td><td>${esc(d.cneeName)}</td><td>${esc(billOf(d))}</td><td class="nw">${esc(d.inv)}</td>
       <td class="r nw">${d.invVal?inr(d.invVal):""}</td><td class="r mono">${netOf(d)?netOf(d).toFixed(3):""}</td>
-      <td>${d.delivered?`<span class="chip done sm">Delivered${d.deliveredOn?" "+fd(d.deliveredOn).slice(0,6):""}</span>`:`<span class="chip transit sm">In Transit</span>`}</td>
+      <td>${d.delivered?`<span class="chip done sm">Delivered${d.deliveredOn?" "+fd(d.deliveredOn).slice(0,6):""}</span>`:`<span class="chip transit sm">In Transit</span>`}${drvChipHTML(d)}</td>
       <td class="r nw">${(()=>{const z=d.zoho||{},b=zBal(d);if(d.vehOwn==="Own vehicle")return `<span class="sub">Own vehicle</span>`;if(payOld(d))return "";if(b===null)return d.owner?`<span class="sub">${z.status==="error"?"Zoho error":"No bill"}</span>`:"";
         return (b===0?`<span class="chip done sm">Paid</span>`:`<b>${rs(b)}</b><div class="sub">${z.paid>0?"balance":"unpaid"}${d.podRcvd==="Yes"?" · stamped LR in":""}</div>`)})()}</td>
       <td class="nw">${esc(d.createdByName||d.createdBy||"")}</td>
@@ -2612,7 +2621,7 @@ function podHTML(d){
   if(!settings.bookings||!d)return "";
   const p=d.pod;
   return `<div class="pod-row"><span class="pod-l">Stamped LR (proof of delivery)</span>${p?`<span class="chip sm done">Uploaded ${esc(p.at||"")}${p.by?" by "+esc(p.by):""}</span><button type="button" class="btn sm" data-pod="view">View</button><button type="button" class="btn sm ghost" data-pod="up">Replace</button>`
-    :`<button type="button" class="btn sm" data-pod="up">Upload photo or PDF</button>`}</div><div class="sub">${p?"":"Uploading it also marks the stamped LR as received. "}${settings.portal?"The customer can download it on the customer portal.":""}</div>`;
+    :`<button type="button" class="btn sm" data-pod="up">Upload photo or PDF</button>`}</div><div class="sub">${p?"":"Uploading it also marks the stamped LR as received. "}${settings.portal?"The customer can download it on the customer portal.":""}</div>${drvPhotosHTML(d)}`;
 }
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(new Error("Could not read the file."));r.readAsDataURL(f)})}
 // Photos are made smaller (at most 1800 px, JPEG) so they upload fast
@@ -2631,7 +2640,7 @@ $("payPod").addEventListener("click",async e=>{
   if(b.dataset.pod==="up"){$("podFile").value="";$("podFile").click();return}
   const no=pd.lrNo,t=b.textContent,win=window.open("","_blank");b.disabled=true;b.textContent="Opening…";
   if(win){try{win.document.title="Stamped LR";win.document.body.style.font="15px system-ui,sans-serif";win.document.body.textContent="Opening the stamped LR…"}catch(_){}}
-  try{const j=await api("podGet",{lrNo:no},90000),url=b64Url(j.b64,j.type);
+  try{const di=/^d(\d+)$/.exec(b.dataset.pod||""),j=di?await api("drvPhoto",{lrNo:no,i:Number(di[1])},90000):await api("podGet",{lrNo:no},90000),url=b64Url(j.b64,j.type);
     if(win&&!win.closed)win.location.href=url;else{const a=document.createElement("a");a.href=url;a.download=j.name||"Stamped-LR";document.body.appendChild(a);a.click();a.remove()}}
   catch(err){if(win&&!win.closed)win.close();toast(err.message)}
   finally{b.disabled=false;b.textContent=t}
@@ -3797,6 +3806,51 @@ $("payReq").addEventListener("click",async e=>{
     try{const j=await api("payReqCancel",{lrNo:no,id:o.id},60000);preqTake(no,j);toast(j.note||"Request cancelled. It is noted on the Zoho Books bill.")}catch(err){toast(err.message)}
     preqRender();renderPay();return}
 });
+/* ===================== Driver delivery check (LR Desk v59 page, Google Sheet code v60): the driver is asked on WhatsApp
+   whether the goods are delivered. The LR shows what happened; LRs the driver did not confirm get a "Call driver" tag and
+   their own Status filter. Photos the driver sent show in the payment window under Stamped LR. ===================== */
+const DRV_M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function drvWhen(ms){if(!ms)return"";const d=new Date(ms),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}-${DRV_M[d.getMonth()]} ${p(d.getHours())}:${p(d.getMinutes())}`}
+// true when this LR is (or will be) checked with the driver
+function drvOn(L){const g=settings.drv;return !!(g&&L&&L.lrNo&&(Number(L.createdAt)||0)>=(g.from||0)&&Date.now()-(Number(L.createdAt)||0)<=(g.days||10)*86400000)}
+function drvFlag(L){return !!(L&&!L.delivered&&L.dchk&&L.dchk.st==="flag")}
+// Tag in the Saved LRs list
+function drvChipHTML(L){
+  if(!L||L.delivered||!L.dchk)return"";const c=L.dchk;
+  if(c.st==="flag")return `<span class="chip sm drv-flag" title="${esc(c.flag==="notyet"?"The driver kept saying not yet":"The driver did not answer on WhatsApp")}">Call driver</span>`;
+  if(c.st==="notyet")return `<span class="chip sm drv-ny">Driver: not yet</span>`;
+  return "";
+}
+// Line under the LR's delivery status
+function drvNoteHTML(L){
+  const g=settings.drv,c=L&&L.dchk;
+  if(!g||!L||!L.lrNo)return"";
+  const H=3600000,tries=n=>`${n} message${n===1?"":"s"}`;
+  if(L.delivered){
+    if(!c||c.st!=="done")return"";
+    const ph=(c.photos||[]).length;
+    return `<div class="drv-note">Confirmed by the driver on WhatsApp at ${esc(drvWhen(c.doneAt))}.${ph?` ${ph} photo${ph===1?" from the driver is":"s from the driver are"} in Payments under Stamped LR.`:" Waiting for the driver's photos of the stamped LR and invoice."}</div>`;
+  }
+  if(!c){
+    if(!drvOn(L))return"";
+    if(!L.driverMob)return `<div class="drv-note">No driver mobile on this LR, so the driver is not asked on WhatsApp.</div>`;
+    const at=(Number(L.createdAt)||0)+g.after*H;
+    return `<div class="drv-note">The driver gets a WhatsApp ${at>Date.now()?"around "+esc(drvWhen(at)):"within the hour"} asking if the goods are delivered.</div>`;
+  }
+  if(c.st==="flag")return `<div class="drv-note flag"><b>The driver did not confirm delivery.</b> ${c.flag==="notyet"?`They said not yet ${(c.ans||[]).filter(a=>a.a==="N").length} times.`:`No answer after ${tries(c.n||0)}.`} Call the driver, then mark it delivered here.</div>`;
+  const err=c.err?` WhatsApp did not send the last one: ${esc(c.err)}.`:"";
+  if(c.st==="notyet"){
+    const at=(c.ansAt||c.at||0)+g.nyEvery*H,more=(c.ny||0)<g.nyTimes,last=(c.ans||[]).slice(-1)[0];
+    return `<div class="drv-note">The driver said <b>not yet</b>${c.ansAt?" at "+esc(drvWhen(c.ansAt)):last?" at "+esc(last.at):""}. ${more?`Asking again around ${esc(drvWhen(at))}.`:`If it is not delivered by ${esc(drvWhen(at))}, it gets flagged for you.`}${err}</div>`;
+  }
+  const at=(c.at||0)+g.nrEvery*H,more=(c.nr||0)<g.nrTimes;
+  return `<div class="drv-note">Asked the driver on WhatsApp at ${esc(drvWhen(c.at))} (${tries(c.n||0)}), no answer yet. ${more?`Asking again around ${esc(drvWhen(at))}.`:`Flagged for you around ${esc(drvWhen(at))} if there is still no answer.`}${err}</div>`;
+}
+// Photos the driver sent, in the payment window's Stamped LR box
+function drvPhotosHTML(d){
+  const ph=(d&&d.dchk&&d.dchk.photos)||[];if(!ph.length)return"";
+  return `<div class="pod-row drv-ph"><span class="pod-l">From the driver on WhatsApp</span>${ph.map((p,i)=>`<button type="button" class="btn sm ghost" data-pod="d${i}">${p.type==="application/pdf"?"PDF":"Photo"} ${i+1}</button>`).join("")}<span class="sub">${esc(ph[ph.length-1].at||"")}</span></div>`;
+}
 // Deep link ?lr=ATLR00057 (the billing site opens LRs this way); ?pay=ATLR00057 (the payment request WhatsApp) opens its payment window
 let lrPending=null,lrPendingPay=false;
 function openPendingLR(final){
