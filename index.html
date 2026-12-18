@@ -1506,7 +1506,7 @@ async function save(){
     const i=all.findIndex(d=>d.lrNo===cur.lrNo);if(i>=0)all[i]=JSON.parse(JSON.stringify(cur));else all.unshift(JSON.parse(JSON.stringify(cur)));
     if(cur.placementNo){const pl=placements.find(x=>x.no===cur.placementNo);if(pl){const ds=plcDrops(pl);if(!pl.consignees||!pl.consignees.length)pl.consignees=ds;const k=+(cur.placementDrop||0);if(pl.consignees[k]&&!pl.consignees[k].lrNo)pl.consignees[k].lrNo=cur.lrNo;const n=pl.consignees.filter(x=>x.lrNo).length;pl.status=!pl.consignees.length?"LR Issued":n<pl.consignees.length?"Partly Issued":"LR Issued"}}
     rememberVehicle(cur);dirty=false;try{localStorage.removeItem("lrDraft")}catch(e){}
-    fillLists();renderList();{const bs=$("bannerSlot");if(bs)bs.innerHTML=formBanner()}status();schedule();renderStatus();refreshZoho();toast(isNew?`Saved as ${cur.lrNo}`:`${cur.lrNo} updated`+(cur.zoho&&cur.zoho.status==="error"?". Zoho bill failed: "+cur.zoho.error:""));if(j.after)lrAfter(cur.lrNo,isNew);if(isNew){if(isClient(cur))rebuild();setTimeout(autoEmail,400)}return true;
+    fillLists();renderList();{const bs=$("bannerSlot");if(bs)bs.innerHTML=formBanner()}status();schedule();renderStatus();refreshZoho();toast(isNew?`Saved as ${cur.lrNo}`:`${cur.lrNo} updated`+(cur.zoho&&cur.zoho.status==="error"?". Zoho bill failed: "+cur.zoho.error:""));if(j.after)lrAfter(cur.lrNo,isNew);if(isNew){if(isClient(cur))rebuild();const sv=JSON.parse(JSON.stringify(cur));setTimeout(()=>autoEmail(sv),400)}return true;
   }catch(e){if(e.code!=="auth")toast(e.message);return false}
   finally{busy(false)}
 }
@@ -1579,11 +1579,11 @@ function openEmail(){
   $("emLast").textContent=[last?`Last emailed ${last.at} to ${last.to}`:"",lw?`Last WhatsApp ${lw.at} to ${lw.to}`:""].filter(Boolean).join(". ");
   $("emailBox").hidden=false;
 }
-async function sendEmail(list,cc,auto,wa){
-  wa=wa||[];
+async function sendEmail(list,cc,auto,wa,L){
+  wa=wa||[];L=L||cur;
   if(!list.length&&!cc&&!wa.length)throw new Error("Choose at least one email address or WhatsApp number.");
   const bad=list.filter(x=>!okEmail(x));if(bad.length)throw new Error("Check this email: "+bad[0]);
-  const no=cur.lrNo,doc=await makePdf(2,JSON.parse(JSON.stringify(cur)));   // keeps working on this LR even if another one is opened meanwhile
+  const no=L.lrNo,doc=await makePdf(2,JSON.parse(JSON.stringify(L)));   // keeps working on this LR even if another one is opened meanwhile
   const b64=doc.output("datauristring").split(",")[1];
   const j=await (auto?bg(api("emailLR",{lrNo:no,to:list,cc:cc?settings.cc:"",pdf:b64,auto:!!auto,wa},120000)):api("emailLR",{lrNo:no,to:list,cc:cc?settings.cc:"",pdf:b64,auto:!!auto,wa},120000));
   if(j.lr){if(cur.lrNo===no){cur.emailLog=j.lr.emailLog;cur.waLog=j.lr.waLog}const i=all.findIndex(d=>d.lrNo===no);if(i>=0){all[i].emailLog=j.lr.emailLog;all[i].waLog=j.lr.waLog}}
@@ -1599,15 +1599,16 @@ $("emSend").onclick=async()=>{
   catch(e){n.className="status dirty";n.textContent=e.message}
   finally{$("emSend").disabled=false}
 };
-function sentMsg(j){
-  return `${cur.lrNo}: `+[j.sentTo?`emailed to ${j.sentTo}`:"",j.waSent?`WhatsApp sent to ${j.waSent}`:"",j.waFailed?`WhatsApp failed for ${j.waFailed}`:""].filter(Boolean).join(". ");
+function sentMsg(j,no){
+  return `${no||cur.lrNo}: `+[j.sentTo?`emailed to ${j.sentTo}`:"",j.waSent?`WhatsApp sent to ${j.waSent}`:"",j.waFailed?`WhatsApp failed for ${j.waFailed}`:""].filter(Boolean).join(". ");
 }
-async function driverTrip(auto){
+async function driverTrip(auto,L){
+  L=L||cur;const no=L.lrNo;
   if(!settings.wa){toast("WhatsApp is not switched on yet.");return}
-  if(!splitMobs(cur.driverMob).length){if(!auto)toast("Enter the driver mobile first.");return}
-  try{const j=await api("driverTrip",{lrNo:cur.lrNo},60000);if(j.lr){cur.waLog=j.lr.waLog}
-    toast((auto?"Saved. ":"")+(j.waSent?`Driver WhatsApp sent to ${j.waSent}`:"")+(j.waFailed?` WhatsApp failed: ${j.waFailed}`:""))}
-  catch(e){if(e.code!=="auth")toast(`Driver WhatsApp failed: ${e.message}`)}
+  if(!splitMobs(L.driverMob).length){if(!auto)toast("Enter the driver mobile first.");return}
+  try{const j=await api("driverTrip",{lrNo:no},60000);if(j.lr){if(cur.lrNo===no)cur.waLog=j.lr.waLog;const i=all.findIndex(d=>d.lrNo===no);if(i>=0)all[i].waLog=j.lr.waLog}
+    toast((auto?`${no} saved. `:"")+(j.waSent?`Driver WhatsApp sent to ${j.waSent}`:"")+(j.waFailed?` WhatsApp failed: ${j.waFailed}`:""))}
+  catch(e){if(e.code!=="auth")toast(`${auto?no+": ":""}Driver WhatsApp failed: ${e.message}`)}
 }
 // After a quick save: party lists, vehicle register and the Zoho Books bill update in the background
 function lrAfter(no,isNew){
@@ -1617,15 +1618,18 @@ function lrAfter(no,isNew){
     if(cur.lrNo===no){cur.zoho=r.zoho||undefined;if(r.owner)cur.owner=r.owner;refreshZoho()}
     renderPay();if(r.zoho&&r.zoho.status==="error")setTimeout(()=>toast(no+": Zoho bill failed: "+r.zoho.error),isNew?3500:0);
   }).catch(e=>{if(e.code!=="auth")toast(no+" is saved, but the Zoho bill could not be updated: "+e.message)})}
-async function autoEmail(){
-  if(isClient(cur)){if(settings.wa&&settings.waDriver)await driverTrip(true);return}
-  const list=settings.autoEmail?[...new Set([...splitEmails(cur.cnorEmail),...splitEmails(cur.cneeEmail)])].filter(okEmail):[];
-  const wa=settings.wa&&settings.waLr?[...new Set([...splitMobs(cur.cnorMob),...splitMobs(cur.cneeMob),...(settings.waDriver?splitMobs(cur.driverMob):[])].map(waDigits))]:[];
+// The LR copy that goes out by itself when a new LR is first saved (page v61). L is the LR just saved: Save opens
+// a new LR straight after, so this never reads the form, which by then holds the next LR.
+async function autoEmail(L){
+  L=L||cur;const no=L.lrNo;if(!no)return;
+  if(isClient(L)){if(settings.wa&&settings.waDriver)await driverTrip(true,L);return}
+  const list=settings.autoEmail?[...new Set([...splitEmails(L.cnorEmail),...splitEmails(L.cneeEmail)])].filter(okEmail):[];
+  const wa=settings.wa&&settings.waLr?[...new Set([...splitMobs(L.cnorMob),...splitMobs(L.cneeMob),...(settings.waDriver?splitMobs(L.driverMob):[])].map(waDigits))]:[];
   if(!settings.autoEmail&&!wa.length)return;
-  if(!list.length&&!wa.length){toast(`${cur.lrNo} saved. No party email or mobile, so it was not sent.`);return}
-  const no=cur.lrNo;autoSending.add(no);setTimeout(()=>autoSending.delete(no),120000);toast(`${no} saved. Sending the LR copy in the background…`);
-  try{const j=await sendEmail(list,!!settings.cc&&list.length>0,true,wa);toast(`${no}: `+sentMsg(j))}
-  catch(e){if(e.code!=="auth")toast(`Saved, but sending failed: ${e.message} Use Send PDF to retry.`);autoSending.delete(no)}
+  if(!list.length&&!wa.length){toast(`${no} saved. No party email or mobile, so it was not sent.`);return}
+  autoSending.add(no);setTimeout(()=>autoSending.delete(no),120000);toast(`${no} saved. Sending the LR copy in the background…`);
+  try{const j=await sendEmail(list,!!settings.cc&&list.length>0,true,wa,L);toast(sentMsg(j,no))}
+  catch(e){if(e.code!=="auth")toast(`${no} is saved, but sending failed: ${e.message} Open it and use Send PDF to retry.`);autoSending.delete(no)}
 }
 function load(L){cur=JSON.parse(JSON.stringify(L));if(!cur.items||!cur.items.length)cur.items=[blankItem()];cur.cond=cur.cond||{};dirty=false;buildForm();zohoCheck(true);schedule();status();window.scrollTo(0,0)}
 function newLR(from){
@@ -1706,7 +1710,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden
 $("bSet").onclick=async()=>{
   const p=$("sPrefix").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,"");const s=parseInt($("sStart").value);
   if(!p||!(s>0)){$("setNote").textContent="Enter a prefix (letters or digits) and a starting number above 0.";return}
-  try{const j=await api("settings",{prefix:p,start:s});settings=j.settings;$("sPrefix").value=settings.prefix;$("setNote").textContent=`Next new LR: ${nextNo()}`;schedule();renderList()}catch(e){$("setNote").textContent=e.message}
+  try{const j=await api("settings",{prefix:p,start:s});settings=Object.assign({},settings,j.settings);$("sPrefix").value=settings.prefix;$("setNote").textContent=`Next new LR: ${nextNo()}`;schedule();renderList()}catch(e){$("setNote").textContent=e.message}
 };
 $("bCsv").onclick=()=>{
   const H=["LR No","LR Date","Freight","Vehicle","Consignor","Consignee","Billed To","Billed Party","Billed GSTIN","Invoice No","Invoice Date","Invoice Value","Delivery No","Gross Wt (MT)","Net Wt (MT)","Rcvd Gross Wt (MT)","GRN No"];
